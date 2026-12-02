@@ -1,5 +1,5 @@
 // ===== PLATFORM CHANNEL =====
-package com.ta5j.khwmovie
+package com.example.khw_movie
 
 import android.content.Context
 import android.content.Intent
