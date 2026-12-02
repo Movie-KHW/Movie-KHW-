@@ -1,11 +1,11 @@
 // ===== IMPORT LIBRARY =====
-import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../models/story_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/story_provider.dart';
 import '../../utils/app_constants.dart';
+import '../../utils/view_state.dart';
 import '../../widgets/state_view.dart';
 import '../../widgets/story_card.dart';
 import 'story_detail_screen.dart';
@@ -32,7 +32,6 @@ class _MyStoriesScreenState extends State<MyStoriesScreen> {
           listen: false,
         );
         provider.initUserStoriesStream(uid, restart: true);
-        unawaited(provider.refreshUserStories(uid));
       }
     });
   }
@@ -73,7 +72,7 @@ class _MyStoriesScreenState extends State<MyStoriesScreen> {
                     backgroundColor: AppColors.error,
                     foregroundColor: AppColors.textPrimary,
                   ),
-                  onPressed: provider.isActionLoading
+                  onPressed: provider.actionState.isLoading
                       ? null
                       : () async {
                           final auth = Provider.of<AuthProvider>(
@@ -100,7 +99,7 @@ class _MyStoriesScreenState extends State<MyStoriesScreen> {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
-                                    provider.errorMessage ??
+                                    provider.actionErrorMessage ??
                                         'Gagal menghapus cerita.',
                                   ),
                                   backgroundColor: AppColors.error,
@@ -109,7 +108,7 @@ class _MyStoriesScreenState extends State<MyStoriesScreen> {
                             }
                           }
                         },
-                  child: provider.isActionLoading
+                  child: provider.actionState.isLoading
                       ? const SizedBox(
                           width: 16,
                           height: 16,
@@ -196,6 +195,26 @@ class _MyStoriesScreenState extends State<MyStoriesScreen> {
     );
   }
 
+  // ===== TAMPILAN KOSONG =====
+  Widget _buildEmptyState(StoryProvider provider) {
+    return EmptyStateView(
+      icon: Icons.auto_stories,
+      title: provider.selectedUserStatus == 'Semua'
+          ? 'Belum Ada Cerita'
+          : 'Tidak Ada Cerita Pada Status Ini',
+      message: provider.selectedUserStatus == 'Semua'
+          ? 'Anda belum pernah mengirim cerita horor. Bagikan kisah mistis pertama Anda sekarang!'
+          : 'Tidak ada cerita dengan status "${provider.selectedUserStatus}".',
+      buttonText: 'Tulis Cerita Baru',
+      onButtonPressed: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const StoryFormScreen()),
+        );
+      },
+    );
+  }
+
   // ===== MEMBANGUN TAMPILAN =====
   @override
   Widget build(BuildContext context) {
@@ -236,71 +255,60 @@ class _MyStoriesScreenState extends State<MyStoriesScreen> {
               onRefresh: () => storyProvider.refreshUserStories(uid),
               child: Builder(
                 builder: (context) {
-                  // 1. Loading State
-                  if (storyProvider.isLoadingUserStories &&
-                      storyProvider.userStories.isEmpty) {
-                    return const LoadingStateView(
-                      message: 'Memuat cerita Anda...',
-                    );
-                  }
-
-                  // 2. Empty State
-                  if (stories.isEmpty) {
-                    return EmptyStateView(
-                      icon: Icons.auto_stories,
-                      title: storyProvider.selectedUserStatus == 'Semua'
-                          ? 'Belum Ada Cerita'
-                          : 'Tidak Ada Cerita Pada Status Ini',
-                      message: storyProvider.selectedUserStatus == 'Semua'
-                          ? 'Anda belum pernah mengirim cerita horor. Bagikan kisah mistis pertama Anda sekarang!'
-                          : 'Tidak ada cerita dengan status "${storyProvider.selectedUserStatus}".',
-                      buttonText: 'Tulis Cerita Baru',
-                      onButtonPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const StoryFormScreen(),
-                          ),
-                        );
-                      },
-                    );
-                  }
-
-                  // 3. Loaded State: Daftar Cerita
-                  return ListView.builder(
-                    padding: const EdgeInsets.only(top: 8, bottom: 24),
-                    itemCount: stories.length,
-                    itemBuilder: (context, index) {
-                      final story = stories[index];
-                      return StoryCard(
-                        story: story,
-                        showStatus: true,
-                        onTap: () {
-                          storyProvider.selectStory(story);
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => StoryDetailScreen(story: story),
-                            ),
+                  switch (storyProvider.userStoriesState) {
+                    case ViewState.initial:
+                    case ViewState.loading:
+                      return const LoadingStateView(
+                        message: 'Memuat cerita Anda...',
+                      );
+                    case ViewState.error:
+                      return ErrorStateView(
+                        errorMessage:
+                            storyProvider.userStoriesErrorMessage ??
+                            'Gagal memuat cerita Anda.',
+                        onRetry: () => storyProvider.retryUserStories(uid),
+                      );
+                    case ViewState.empty:
+                      return _buildEmptyState(storyProvider);
+                    case ViewState.loaded:
+                      if (stories.isEmpty) return _buildEmptyState(storyProvider);
+                      return ListView.builder(
+                        padding: const EdgeInsets.only(top: 8, bottom: 24),
+                        itemCount: stories.length,
+                        itemBuilder: (context, index) {
+                          final story = stories[index];
+                          return StoryCard(
+                            story: story,
+                            showStatus: true,
+                            onTap: () {
+                              storyProvider.selectStory(story);
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      StoryDetailScreen(story: story),
+                                ),
+                              );
+                            },
+                            onEdit: story.isPending
+                                ? () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => StoryFormScreen(
+                                          storyToEdit: story,
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                : null,
+                            onDelete: story.isPending
+                                ? () => _showDeleteDialog(context, story)
+                                : null,
                           );
                         },
-                        onEdit: story.isPending
-                            ? () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) =>
-                                        StoryFormScreen(storyToEdit: story),
-                                  ),
-                                );
-                              }
-                            : null,
-                        onDelete: story.isPending
-                            ? () => _showDeleteDialog(context, story)
-                            : null,
                       );
-                    },
-                  );
+                  }
                 },
               ),
             ),
