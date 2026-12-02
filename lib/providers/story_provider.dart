@@ -5,40 +5,43 @@ import '../models/story_model.dart';
 import '../services/firestore_service.dart';
 import '../services/storage_service.dart';
 import '../utils/app_constants.dart';
+import '../utils/view_state.dart';
+
+// ===== STATE CERITA =====
+ViewState storyListStateFor<T>(List<T> stories, {Object? error}) {
+  if (error != null) return ViewState.error;
+  return stories.isEmpty ? ViewState.empty : ViewState.loaded;
+}
 
 // ===== PROVIDER CERITA =====
 class StoryProvider extends ChangeNotifier {
   final FirestoreService _firestoreService;
   final StorageService _storageService;
 
-  // State data cerita
+  // ===== DATA CERITA =====
   List<StoryModel> _publicStories = [];
   List<StoryModel> _userStories = [];
-  List<StoryModel> _moderationStories = [];
-  List<StoryModel> _pendingModerationStories = [];
   StoryModel? _selectedStory;
   String? _userStoriesUid;
-
-  // Filter kategori cerita publik
   String _selectedCategory = 'Semua';
-
-  // Filter status cerita pengguna ('Semua', 'pending', 'published', 'rejected')
   String _selectedUserStatus = 'Semua';
 
-  // State status pemuatan data
-  bool _isLoading = false;
-  bool _isLoadingUserStories = false;
-  bool _isModerationLoading = false;
-  bool _isActionLoading = false;
-  String? _errorMessage;
+  // ===== VIEW STATE =====
+  ViewState _publicState = ViewState.initial;
+  ViewState _userStoriesState = ViewState.initial;
+  ViewState _detailState = ViewState.initial;
+  ViewState _actionState = ViewState.initial;
+  String? _publicErrorMessage;
+  String? _userStoriesErrorMessage;
+  String? _detailErrorMessage;
+  String? _actionErrorMessage;
   String? _actionSuccessMessage;
+  int _publicStreamGeneration = 0;
   int _userStoriesStreamGeneration = 0;
 
-  // Subscription stream Firestore
+  // ===== STREAM SUBSCRIPTION =====
   StreamSubscription<List<StoryModel>>? _publicStoriesSubscription;
   StreamSubscription<List<StoryModel>>? _userStoriesSubscription;
-  StreamSubscription<List<StoryModel>>? _moderationStoriesSubscription;
-  StreamSubscription<List<StoryModel>>? _pendingModerationSubscription;
 
   StoryProvider({
     FirestoreService? firestoreService,
@@ -51,43 +54,46 @@ class StoryProvider extends ChangeNotifier {
   // ===== GETTER STATE =====
   List<StoryModel> get publicStories => _publicStories;
   List<StoryModel> get userStories => _userStories;
-  List<StoryModel> get moderationStories => _moderationStories;
-  List<StoryModel> get pendingModerationStories => _pendingModerationStories;
   StoryModel? get selectedStory => _selectedStory;
   String get selectedCategory => _selectedCategory;
   String get selectedUserStatus => _selectedUserStatus;
-  bool get isLoading => _isLoading;
-  bool get isLoadingUserStories => _isLoadingUserStories;
-  bool get isModerationLoading => _isModerationLoading;
-  bool get isActionLoading => _isActionLoading;
-  String? get errorMessage => _errorMessage;
+  ViewState get publicState => _publicState;
+  ViewState get userStoriesState => _userStoriesState;
+  ViewState get detailState => _detailState;
+  ViewState get actionState => _actionState;
+  String? get publicErrorMessage => _publicErrorMessage;
+  String? get userStoriesErrorMessage => _userStoriesErrorMessage;
+  String? get detailErrorMessage => _detailErrorMessage;
+  String? get actionErrorMessage => _actionErrorMessage;
   String? get actionSuccessMessage => _actionSuccessMessage;
 
-  // Cerita publik yang disaring berdasarkan kategori terpilih
+  // Getter kompatibilitas untuk pemanggil lama; state tetap menjadi sumber utama.
+  bool get isLoading => _publicState.isLoading;
+  bool get isLoadingUserStories => _userStoriesState.isLoading;
+  bool get isActionLoading => _actionState.isLoading;
+
+  // ===== FILTER CERITA =====
   List<StoryModel> get filteredPublicStories {
-    if (_selectedCategory == 'Semua') {
-      return _publicStories;
-    }
+    if (_selectedCategory == 'Semua') return _publicStories;
     return _publicStories
         .where(
-          (s) => s.category.toLowerCase() == _selectedCategory.toLowerCase(),
+          (story) =>
+              story.category.toLowerCase() == _selectedCategory.toLowerCase(),
         )
         .toList();
   }
 
-  // Cerita pengguna yang disaring berdasarkan status moderasi
   List<StoryModel> get filteredUserStories {
-    if (_selectedUserStatus == 'Semua') {
-      return _userStories;
-    }
+    if (_selectedUserStatus == 'Semua') return _userStories;
     return _userStories
         .where(
-          (s) => s.status.toLowerCase() == _selectedUserStatus.toLowerCase(),
+          (story) =>
+              story.status.toLowerCase() == _selectedUserStatus.toLowerCase(),
         )
         .toList();
   }
 
-  // Jumlah cerita pengguna berdasarkan status
+  // ===== JUMLAH CERITA PENGGUNA =====
   int get userPendingCount =>
       _userStories.where((s) => s.status == AppConstants.statusPending).length;
   int get userPublishedCount => _userStories
@@ -95,40 +101,40 @@ class StoryProvider extends ChangeNotifier {
       .length;
   int get userRejectedCount =>
       _userStories.where((s) => s.status == AppConstants.statusRejected).length;
-  int get moderationPendingCount =>
-      _moderationStories.where((s) => s.isPending).length;
-  int get moderationPublishedCount =>
-      _moderationStories.where((s) => s.isPublished).length;
-  int get moderationRejectedCount =>
-      _moderationStories.where((s) => s.isRejected).length;
 
-  // ===== MEMBACA DATA CERITA =====
-
-  // Menginisialisasi stream cerita publik (status = 'published')
+  // ===== STREAM CERITA PUBLIK =====
   void initPublicStoriesStream() {
-    _isLoading = true;
-    _errorMessage = null;
+    final generation = ++_publicStreamGeneration;
+    unawaited(_publicStoriesSubscription?.cancel());
+    _publicStoriesSubscription = null;
+    _publicState = ViewState.loading;
+    _publicErrorMessage = null;
     notifyListeners();
 
-    _publicStoriesSubscription?.cancel();
     _publicStoriesSubscription = _firestoreService
         .getPublishedStoriesStream()
         .listen(
           (stories) {
+            if (_publicStreamGeneration != generation) return;
             _publicStories = stories;
-            _isLoading = false;
-            _errorMessage = null;
+            _publicState = storyListStateFor(stories);
+            _publicErrorMessage = null;
             notifyListeners();
           },
-          onError: (error) {
-            _isLoading = false;
-            _errorMessage = 'Gagal memuat cerita publik: $error';
+          onError: (Object error) {
+            if (_publicStreamGeneration != generation) return;
+            unawaited(_publicStoriesSubscription?.cancel());
+            _publicStoriesSubscription = null;
+            _publicState = storyListStateFor(_publicStories, error: error);
+            _publicErrorMessage = 'Gagal memuat cerita publik: $error';
             notifyListeners();
           },
         );
   }
 
-  // Menginisialisasi stream cerita milik pengguna yang sedang login
+  void retryPublicStories() => initPublicStoriesStream();
+
+  // ===== STREAM CERITA PENGGUNA =====
   void initUserStoriesStream(String uid, {bool restart = false}) {
     if (uid.isEmpty) return;
     if (!restart &&
@@ -138,155 +144,121 @@ class StoryProvider extends ChangeNotifier {
     }
 
     final generation = ++_userStoriesStreamGeneration;
+    if (_userStoriesUid != uid) _userStories = [];
     _userStoriesUid = uid;
-    _isLoadingUserStories = true;
-    _userStoriesSubscription?.cancel();
+    _userStoriesState = ViewState.loading;
+    _userStoriesErrorMessage = null;
+    unawaited(_userStoriesSubscription?.cancel());
     _userStoriesSubscription = null;
     notifyListeners();
+
     _userStoriesSubscription = _firestoreService
         .getUserStoriesStream(uid)
         .listen(
           (stories) {
             if (_userStoriesStreamGeneration != generation) return;
             _userStories = stories;
-            _isLoadingUserStories = false;
-            _errorMessage = null;
+            _userStoriesState = storyListStateFor(stories);
+            _userStoriesErrorMessage = null;
             notifyListeners();
           },
-          onError: (error) {
+          onError: (Object error) {
             if (_userStoriesStreamGeneration != generation) return;
             unawaited(_userStoriesSubscription?.cancel());
-            _isLoadingUserStories = false;
-            _userStoriesUid = null;
             _userStoriesSubscription = null;
-            _errorMessage = 'Gagal memuat cerita Anda: $error';
+            _userStoriesUid = null;
+            _userStoriesState = storyListStateFor(_userStories, error: error);
+            _userStoriesErrorMessage = 'Gagal memuat cerita Anda: $error';
             notifyListeners();
           },
         );
   }
 
-  void initModerationStreams() {
-    if (_moderationStoriesSubscription != null &&
-        _pendingModerationSubscription != null) {
+  void retryUserStories(String uid) {
+    initUserStoriesStream(uid, restart: true);
+  }
+
+  // ===== REFRESH DAN DETAIL CERITA =====
+  Future<void> refreshPublicStories() async {
+    _publicState = ViewState.loading;
+    _publicErrorMessage = null;
+    notifyListeners();
+
+    try {
+      final stories = await _firestoreService.getPublishedStories();
+      _publicStories = stories;
+      _publicState = storyListStateFor(stories);
+    } catch (error) {
+      _publicState = storyListStateFor(_publicStories, error: error);
+      _publicErrorMessage =
+          error.toString().replaceFirst('Exception: ', '');
+    }
+    notifyListeners();
+  }
+
+  Future<void> refreshUserStories(String uid) async {
+    if (uid.isEmpty) return;
+    if (_userStoriesUid != uid) {
+      initUserStoriesStream(uid);
       return;
     }
 
-    _isModerationLoading = true;
-    _errorMessage = null;
+    _userStoriesState = ViewState.loading;
+    _userStoriesErrorMessage = null;
     notifyListeners();
 
-    _moderationStoriesSubscription = _firestoreService
-        .getAllStoriesForModeration()
-        .listen(
-          (stories) {
-            _moderationStories = stories;
-            _isModerationLoading = false;
-            _errorMessage = null;
-            notifyListeners();
-          },
-          onError: (error) {
-            _moderationStoriesSubscription?.cancel();
-            _pendingModerationSubscription?.cancel();
-            _moderationStoriesSubscription = null;
-            _pendingModerationSubscription = null;
-            _isModerationLoading = false;
-            _errorMessage = 'Gagal memuat data moderasi: $error';
-            notifyListeners();
-          },
-        );
-
-    _pendingModerationSubscription = _firestoreService
-        .getAllPendingStories()
-        .listen(
-          (stories) {
-            _pendingModerationStories = stories;
-            notifyListeners();
-          },
-          onError: (error) {
-            _moderationStoriesSubscription?.cancel();
-            _pendingModerationSubscription?.cancel();
-            _moderationStoriesSubscription = null;
-            _pendingModerationSubscription = null;
-            _isModerationLoading = false;
-            _errorMessage =
-                'Gagal memuat cerita yang menunggu moderasi: $error';
-            notifyListeners();
-          },
-        );
-  }
-
-  void retryModerationStreams() {
-    _moderationStoriesSubscription?.cancel();
-    _pendingModerationSubscription?.cancel();
-    _moderationStoriesSubscription = null;
-    _pendingModerationSubscription = null;
-    initModerationStreams();
-  }
-
-  // Mengambil ulang data cerita publik secara manual (Refresh)
-  Future<void> refreshPublicStories() async {
-    try {
-      _isLoading = true;
-      _errorMessage = null;
-      notifyListeners();
-
-      final stories = await _firestoreService.getPublishedStories();
-      _publicStories = stories;
-    } catch (e) {
-      _errorMessage = e.toString().replaceAll('Exception: ', '');
-    } finally {
-      _isLoading = false;
-      notifyListeners();
-    }
-  }
-
-  // Mengambil ulang data cerita pengguna secara manual (Refresh)
-  Future<void> refreshUserStories(String uid) async {
-    if (uid.isEmpty) return;
     try {
       final stories = await _firestoreService.getUserStories(uid);
       if (_userStoriesUid == uid) {
         _userStories = stories;
+        _userStoriesState = storyListStateFor(stories);
+        _userStoriesErrorMessage = null;
       }
-      notifyListeners();
-    } catch (e) {
-      _errorMessage = e.toString().replaceAll('Exception: ', '');
-      notifyListeners();
+    } catch (error) {
+      if (_userStoriesUid == uid) {
+        _userStoriesState = storyListStateFor(_userStories, error: error);
+        _userStoriesErrorMessage =
+            error.toString().replaceFirst('Exception: ', '');
+      }
     }
+    notifyListeners();
   }
 
-  // Memilih atau melihat detail satu cerita
   void selectStory(StoryModel story) {
     _selectedStory = story;
+    _detailState = ViewState.loaded;
+    _detailErrorMessage = null;
     notifyListeners();
   }
 
   Future<void> fetchStoryById(String storyId) async {
+    _detailState = ViewState.loading;
+    _detailErrorMessage = null;
+    notifyListeners();
+
     try {
-      _isLoading = true;
-      notifyListeners();
       _selectedStory = await _firestoreService.getStoryById(storyId);
-    } catch (e) {
-      _errorMessage = e.toString().replaceAll('Exception: ', '');
-    } finally {
-      _isLoading = false;
-      notifyListeners();
+      _detailState =
+          _selectedStory == null ? ViewState.empty : ViewState.loaded;
+    } catch (error) {
+      _detailState = ViewState.error;
+      _detailErrorMessage = error.toString().replaceFirst('Exception: ', '');
     }
+    notifyListeners();
   }
 
-  // Mengatur filter kategori cerita publik
+  // ===== FILTER CERITA =====
   void setCategory(String category) {
     _selectedCategory = category;
     notifyListeners();
   }
 
-  // Mengatur filter status cerita milik pengguna
   void setUserStatusFilter(String status) {
     _selectedUserStatus = status;
     notifyListeners();
   }
 
-  // ===== MENAMBAHKAN CERITA =====
+  // ===== CREATE, UPDATE, DELETE =====
   Future<bool> createStory({
     required String title,
     required String content,
@@ -294,63 +266,24 @@ class StoryProvider extends ChangeNotifier {
     String? location,
     required String authorId,
     required String authorName,
-  }) async {
-    _setActionLoading(true);
-    _clearMessages();
-
-    try {
-      final storyId = _firestoreService.generateStoryId();
-      await _firestoreService.createStory(
-        storyId: storyId,
-        title: title,
-        content: content,
-        category: category,
-        location: location,
-        authorId: authorId,
-        authorName: authorName,
-      );
-
-      _actionSuccessMessage =
-          'Cerita berhasil dikirim! Menunggu pemeriksaan dari admin (pending).';
-      _setActionLoading(false);
-      return true;
-    } catch (e) {
-      _errorMessage = e.toString().replaceAll('Exception: ', '');
-      _setActionLoading(false);
-      return false;
-    }
+  }) {
+    return _runAction(
+      () async {
+        final storyId = _firestoreService.generateStoryId();
+        await _firestoreService.createStory(
+          storyId: storyId,
+          title: title,
+          content: content,
+          category: category,
+          location: location,
+          authorId: authorId,
+          authorName: authorName,
+        );
+      },
+      'Cerita berhasil dikirim! Menunggu pemeriksaan dari admin (pending).',
+    );
   }
 
-  Future<bool> moderateStory({
-    required String storyId,
-    required String status,
-    String? moderationNote,
-    required String reviewedBy,
-  }) async {
-    _setActionLoading(true);
-    _clearMessages();
-
-    try {
-      await _firestoreService.moderateStory(
-        storyId: storyId,
-        status: status,
-        moderationNote: moderationNote,
-        reviewedBy: reviewedBy,
-      );
-      _actionSuccessMessage = status == AppConstants.statusPublished
-          ? 'Cerita berhasil disetujui dan diterbitkan.'
-          : 'Cerita berhasil ditolak.';
-      _setActionLoading(false);
-      return true;
-    } catch (e) {
-      _errorMessage = e.toString().replaceAll('Exception: ', '');
-      _setActionLoading(false);
-      return false;
-    }
-  }
-
-  // ===== MEMPERBARUI CERITA =====
-  // Hanya cerita yang masih pending yang dapat diperbarui.
   Future<bool> updateStory({
     required String storyId,
     required String authorId,
@@ -358,77 +291,65 @@ class StoryProvider extends ChangeNotifier {
     required String content,
     required String category,
     String? location,
-  }) async {
-    _setActionLoading(true);
-    _clearMessages();
-
-    try {
-      await _firestoreService.updateStory(
+  }) {
+    return _runAction(
+      () => _firestoreService.updateStory(
         storyId: storyId,
         authorId: authorId,
         title: title,
         content: content,
         category: category,
         location: location,
-      );
-
-      _actionSuccessMessage =
-          'Perubahan cerita berhasil disimpan dan menunggu moderasi admin.';
-      _setActionLoading(false);
-      return true;
-    } catch (e) {
-      _errorMessage = e.toString().replaceAll('Exception: ', '');
-      _setActionLoading(false);
-      return false;
-    }
+      ),
+      'Perubahan cerita berhasil disimpan dan menunggu moderasi admin.',
+    );
   }
 
-  // ===== MENGHAPUS CERITA =====
   Future<bool> deleteStory({
     required String storyId,
     required String authorId,
     String? imagePath,
     bool isAdmin = false,
-  }) async {
-    _setActionLoading(true);
-    _clearMessages();
-
-    try {
-      // 1. Hapus dokumen di Firestore terlebih dahulu
+  }) {
+    return _runAction(() async {
       await _firestoreService.deleteStory(
         storyId: storyId,
         authorId: authorId,
         isAdmin: isAdmin,
       );
-
-      // 2. Hapus foto terkait di Firebase Storage secara aman
       if (imagePath != null && imagePath.isNotEmpty) {
         await _storageService.deleteStoryImage(imagePath);
       }
+    }, 'Cerita berhasil dihapus.');
+  }
 
-      _actionSuccessMessage = 'Cerita berhasil dihapus.';
-      _setActionLoading(false);
+  // ===== AKSI DAN ERROR =====
+  Future<bool> _runAction(
+    Future<void> Function() action,
+    String successMessage,
+  ) async {
+    _actionState = ViewState.loading;
+    _actionErrorMessage = null;
+    _actionSuccessMessage = null;
+    notifyListeners();
+
+    try {
+      await action();
+      _actionState = ViewState.loaded;
+      _actionSuccessMessage = successMessage;
       return true;
-    } catch (e) {
-      _errorMessage = e.toString().replaceAll('Exception: ', '');
-      _setActionLoading(false);
+    } catch (error) {
+      _actionState = ViewState.error;
+      _actionErrorMessage = error.toString().replaceFirst('Exception: ', '');
       return false;
+    } finally {
+      notifyListeners();
     }
   }
 
-  // ===== HELPER STATE & ERROR =====
-  void _setActionLoading(bool value) {
-    _isActionLoading = value;
-    notifyListeners();
-  }
-
-  void _clearMessages() {
-    _errorMessage = null;
-    _actionSuccessMessage = null;
-  }
-
-  void clearError() {
-    _errorMessage = null;
+  void clearActionError() {
+    _actionErrorMessage = null;
+    if (_actionState == ViewState.error) _actionState = ViewState.initial;
     notifyListeners();
   }
 
@@ -437,13 +358,13 @@ class StoryProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ===== DISPOSE =====
+  // ===== DISPOSE SUBSCRIPTION =====
   @override
   void dispose() {
-    _publicStoriesSubscription?.cancel();
-    _userStoriesSubscription?.cancel();
-    _moderationStoriesSubscription?.cancel();
-    _pendingModerationSubscription?.cancel();
+    ++_publicStreamGeneration;
+    ++_userStoriesStreamGeneration;
+    unawaited(_publicStoriesSubscription?.cancel());
+    unawaited(_userStoriesSubscription?.cancel());
     super.dispose();
   }
 }
