@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../models/user_model.dart';
 import '../services/auth_service.dart';
+import '../utils/view_state.dart';
 
 // ===== PROVIDER AUTENTIKASI =====
 class AuthProvider extends ChangeNotifier {
@@ -12,8 +13,8 @@ class AuthProvider extends ChangeNotifier {
   // State internal
   UserModel? _userModel;
   User? _firebaseUser;
-  bool _isLoading = false;
-  bool _isInitialized = false;
+  ViewState _sessionState = ViewState.loading;
+  ViewState _actionState = ViewState.initial;
   String? _errorMessage;
 
   // Subscription untuk mendengarkan stream autentikasi Firebase
@@ -27,32 +28,45 @@ class AuthProvider extends ChangeNotifier {
   // ===== GETTER STATE =====
   UserModel? get userModel => _userModel;
   User? get firebaseUser => _firebaseUser;
-  bool get isLoading => _isLoading;
-  bool get isInitialized => _isInitialized;
+  ViewState get sessionState => _sessionState;
+  ViewState get actionState => _actionState;
+  bool get isLoading => _sessionState.isLoading || _actionState.isLoading;
+  bool get isInitialized =>
+      _sessionState != ViewState.initial && !_sessionState.isLoading;
   String? get errorMessage => _errorMessage;
   bool get isAuthenticated => _firebaseUser != null;
   bool get isAdmin => _userModel?.isAdmin ?? false;
 
   // ===== MEMERIKSA STATUS LOGIN (STREAM LISTENER) =====
   void _initAuthStateListener() {
-    // Mendengarkan authStateChanges secara asinkron
-    _authSubscription = _authService.authStateChanges.listen((User? user) async {
-      _firebaseUser = user;
+    _authSubscription = _authService.authStateChanges.listen(
+      _handleAuthStateChanged,
+      onError: (Object error, StackTrace stackTrace) {
+        _errorMessage = _formatError(error);
+        _sessionState = ViewState.error;
+        notifyListeners();
+      },
+    );
+  }
 
-      if (user != null) {
-        // Ambil data profil dari Cloud Firestore
-        try {
-          _userModel = await _authService.getUserProfile(user.uid);
-        } catch (_) {
-          _userModel = null;
-        }
-      } else {
-        _userModel = null;
-      }
+  Future<void> _handleAuthStateChanged(User? user) async {
+    _sessionState = ViewState.loading;
+    _firebaseUser = user;
+    notifyListeners();
 
-      _isInitialized = true;
-      notifyListeners();
-    });
+    try {
+      _userModel = user == null
+          ? null
+          : await _authService.getUserProfile(user.uid);
+      _errorMessage = null;
+      _sessionState = user == null ? ViewState.empty : ViewState.loaded;
+    } catch (error) {
+      _userModel = null;
+      _errorMessage = _formatError(error);
+      _sessionState = ViewState.error;
+    }
+
+    notifyListeners();
   }
 
   // ===== MEMBUAT AKUN =====
@@ -61,7 +75,7 @@ class AuthProvider extends ChangeNotifier {
     required String email,
     required String password,
   }) async {
-    _setLoading(true);
+    _setActionState(ViewState.loading);
     _clearErrorMessage();
 
     try {
@@ -71,11 +85,12 @@ class AuthProvider extends ChangeNotifier {
         password: password,
       );
       _userModel = newUser;
-      _setLoading(false);
+      _firebaseUser = _authService.currentFirebaseUser;
+      _setActionState(ViewState.loaded);
       return true;
     } catch (e) {
-      _errorMessage = e.toString().replaceAll('Exception: ', '');
-      _setLoading(false);
+      _errorMessage = _formatError(e);
+      _setActionState(ViewState.error);
       return false;
     }
   }
@@ -85,7 +100,7 @@ class AuthProvider extends ChangeNotifier {
     required String email,
     required String password,
   }) async {
-    _setLoading(true);
+    _setActionState(ViewState.loading);
     _clearErrorMessage();
 
     try {
@@ -94,27 +109,28 @@ class AuthProvider extends ChangeNotifier {
         password: password,
       );
       _userModel = user;
-      _setLoading(false);
+      _firebaseUser = _authService.currentFirebaseUser;
+      _setActionState(ViewState.loaded);
       return true;
     } catch (e) {
-      _errorMessage = e.toString().replaceAll('Exception: ', '');
-      _setLoading(false);
+      _errorMessage = _formatError(e);
+      _setActionState(ViewState.error);
       return false;
     }
   }
 
   // ===== LOGOUT DARI APLIKASI =====
   Future<void> logout() async {
-    _setLoading(true);
+    _setActionState(ViewState.loading);
+    _clearErrorMessage();
     try {
       await _authService.signOut();
       _userModel = null;
       _firebaseUser = null;
-      _clearErrorMessage();
+      _setActionState(ViewState.empty);
     } catch (e) {
-      _errorMessage = e.toString().replaceAll('Exception: ', '');
-    } finally {
-      _setLoading(false);
+      _errorMessage = _formatError(e);
+      _setActionState(ViewState.error);
     }
   }
 
@@ -135,6 +151,9 @@ class AuthProvider extends ChangeNotifier {
   // ===== PEMBERSIH ERROR & HELPER STATE =====
   void clearError() {
     _clearErrorMessage();
+    if (_actionState == ViewState.error) {
+      _actionState = ViewState.initial;
+    }
     notifyListeners();
   }
 
@@ -142,8 +161,11 @@ class AuthProvider extends ChangeNotifier {
     _errorMessage = null;
   }
 
-  void _setLoading(bool value) {
-    _isLoading = value;
+  String _formatError(Object error) =>
+      error.toString().replaceAll('Exception: ', '');
+
+  void _setActionState(ViewState state) {
+    _actionState = state;
     notifyListeners();
   }
 
