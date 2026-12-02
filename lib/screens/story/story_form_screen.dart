@@ -5,6 +5,7 @@ import '../../models/story_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/story_provider.dart';
 import '../../utils/app_constants.dart';
+import '../../utils/view_state.dart';
 
 // ===== FORMULIR TAMBAH & EDIT CERITA =====
 class StoryFormScreen extends StatefulWidget {
@@ -165,7 +166,8 @@ class _StoryFormScreenState extends State<StoryFormScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            storyProvider.errorMessage ?? 'Gagal menyimpan cerita. Coba lagi.',
+            storyProvider.actionErrorMessage ??
+                'Gagal menyimpan cerita. Coba lagi.',
           ),
           backgroundColor: AppColors.error,
         ),
@@ -408,7 +410,8 @@ class _StoryFormScreenState extends State<StoryFormScreen> {
                 width: double.infinity,
                 child: Consumer<StoryProvider>(
                   builder: (context, storyProvider, _) {
-                    final isLoading = storyProvider.isActionLoading;
+                    final isLoading =
+                        storyProvider.actionState == ViewState.loading;
                     return ElevatedButton.icon(
                       onPressed: isLoading ? null : _handleSubmit,
                       icon: isLoading
