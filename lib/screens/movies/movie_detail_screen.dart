@@ -91,6 +91,50 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
     }
   }
 
+  // ===== TOGGLE FAVORIT DENGAN FEEDBACK =====
+  Future<void> _handleToggleFavorite({
+    required FavoriteProvider favoriteProvider,
+    required String? userId,
+    required MovieModel movie,
+    required bool wasFavorite,
+  }) async {
+    if (favoriteProvider.isMovieActionPending(movie.id)) return;
+
+    final success = await favoriteProvider.toggleFavorite(
+      userId: userId,
+      movie: movie,
+    );
+
+    if (!mounted) return;
+
+    if (success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            wasFavorite
+                ? '"${movie.title}" dihapus dari daftar favorit.'
+                : '"${movie.title}" berhasil disimpan ke favorit!',
+          ),
+          backgroundColor:
+              wasFavorite ? AppColors.surfaceLight : AppColors.success,
+          duration: const Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            favoriteProvider.actionErrorMessage ??
+                'Gagal memperbarui favorit.',
+          ),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
   // ===== MEMBANGUN TAMPILAN =====
   @override
   Widget build(BuildContext context) {
@@ -157,43 +201,14 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                           : AppColors.textPrimary,
                     ),
                     tooltip: isFav ? 'Hapus dari Favorit' : 'Simpan ke Favorit',
-                    onPressed: () async {
-                      final wasFavorite = isFav;
-                      final success = await favoriteProvider.toggleFavorite(
-                        userId: currentUserId,
-                        movie: movie,
-                      );
-
-                      if (context.mounted) {
-                        if (success) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                wasFavorite
-                                    ? '"${movie.title}" dihapus dari daftar favorit.'
-                                    : '"${movie.title}" berhasil disimpan ke favorit!',
-                              ),
-                              backgroundColor: wasFavorite
-                                  ? AppColors.surfaceLight
-                                  : AppColors.success,
-                              duration: const Duration(seconds: 2),
-                              behavior: SnackBarBehavior.floating,
+                    onPressed: favoriteProvider.isMovieActionPending(movie.id)
+                        ? null
+                        : () => _handleToggleFavorite(
+                              favoriteProvider: favoriteProvider,
+                              userId: currentUserId,
+                              movie: movie,
+                              wasFavorite: isFav,
                             ),
-                          );
-                        } else {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                favoriteProvider.actionErrorMessage ??
-                                    'Gagal memperbarui favorit.',
-                              ),
-                              backgroundColor: AppColors.error,
-                              behavior: SnackBarBehavior.floating,
-                            ),
-                          );
-                        }
-                      }
-                    },
                   ),
                 ],
                 flexibleSpace: FlexibleSpaceBar(
@@ -489,33 +504,15 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton.icon(
-                          onPressed: () async {
-                            final wasFavorite = isFav;
-                            final success = await favoriteProvider
-                                .toggleFavorite(
+                          onPressed:
+                              favoriteProvider.isMovieActionPending(movie.id)
+                              ? null
+                              : () => _handleToggleFavorite(
+                                  favoriteProvider: favoriteProvider,
                                   userId: currentUserId,
                                   movie: movie,
-                                );
-
-                            if (context.mounted) {
-                              if (success) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      wasFavorite
-                                          ? 'Dihapus dari film favorit.'
-                                          : 'Berhasil ditambahkan ke favorit!',
-                                    ),
-                                    backgroundColor: wasFavorite
-                                        ? AppColors.surfaceLight
-                                        : AppColors.success,
-                                    duration: const Duration(seconds: 2),
-                                    behavior: SnackBarBehavior.floating,
-                                  ),
-                                );
-                              }
-                            }
-                          },
+                                  wasFavorite: isFav,
+                                ),
                           icon: Icon(
                             isFav ? Icons.favorite : Icons.favorite_border,
                             color: Colors.white,
