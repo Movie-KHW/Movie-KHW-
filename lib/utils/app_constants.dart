@@ -6,7 +6,7 @@ class AppConstants {
   // Nama dan Informasi Aplikasi
   static const String appName = 'KHW Movie';
   static const String appTagline = 'Horror Stories & Movie Discovery';
-  static const String appVersion = '1.0.0 (UTS PMP)';
+  static const String appVersion = '1.0.0';
 
   // Nama Koleksi Cloud Firestore
   static const String usersCollection = 'users';
