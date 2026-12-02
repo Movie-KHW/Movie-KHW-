@@ -10,25 +10,30 @@ class FirestoreService {
   FirestoreService({FirebaseFirestore? firestore})
     : _firestore = firestore ?? FirebaseFirestore.instance;
 
-  // Koleksi stories
+  // ===== FIRESTORE COLLECTION =====
   CollectionReference<Map<String, dynamic>> get _storiesCollection =>
       _firestore.collection(AppConstants.storiesCollection);
+
+  // ===== SORTING CLIENT-SIDE =====
+  List<StoryModel> _sortNewestFirst(Iterable<StoryModel> stories) {
+    final list = stories.toList();
+    list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return list;
+  }
 
   // ===== MEMBACA DATA CERITA =====
 
   // Stream daftar cerita yang telah terbit (published) untuk publik
-  // Catatan UTS P05: Sorting dilakukan di sisi client (Dart) agar tidak memerlukan composite index Firestore
+  // Sorting client-side menghindari kebutuhan composite index Firestore.
   Stream<List<StoryModel>> getPublishedStoriesStream() {
     return _storiesCollection
         .where('status', isEqualTo: AppConstants.statusPublished)
         .snapshots()
-        .map((snapshot) {
-          final list = snapshot.docs
-              .map((doc) => StoryModel.fromFirestore(doc))
-              .toList();
-          list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-          return list;
-        });
+        .map(
+          (snapshot) => _sortNewestFirst(
+            snapshot.docs.map((doc) => StoryModel.fromFirestore(doc)),
+          ),
+        );
   }
 
   // Mengambil daftar cerita publik sekali unduh (Future)
@@ -38,11 +43,9 @@ class FirestoreService {
           .where('status', isEqualTo: AppConstants.statusPublished)
           .get();
 
-      final list = querySnapshot.docs
-          .map((doc) => StoryModel.fromFirestore(doc))
-          .toList();
-      list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-      return list;
+      return _sortNewestFirst(
+        querySnapshot.docs.map((doc) => StoryModel.fromFirestore(doc)),
+      );
     } catch (e) {
       throw Exception('Gagal memuat daftar cerita: $e');
     }
@@ -51,13 +54,9 @@ class FirestoreService {
   // Stream daftar cerita milik pengguna tertentu (berdasarkan authorId)
   Stream<List<StoryModel>> getUserStoriesStream(String uid) {
     return _storiesCollection.where('authorId', isEqualTo: uid).snapshots().map(
-      (snapshot) {
-        final list = snapshot.docs
-            .map((doc) => StoryModel.fromFirestore(doc))
-            .toList();
-        list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-        return list;
-      },
+      (snapshot) => _sortNewestFirst(
+        snapshot.docs.map((doc) => StoryModel.fromFirestore(doc)),
+      ),
     );
   }
 
@@ -68,11 +67,9 @@ class FirestoreService {
           .where('authorId', isEqualTo: uid)
           .get(const GetOptions(source: Source.server));
 
-      final list = querySnapshot.docs
-          .map((doc) => StoryModel.fromFirestore(doc))
-          .toList();
-      list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-      return list;
+      return _sortNewestFirst(
+        querySnapshot.docs.map((doc) => StoryModel.fromFirestore(doc)),
+      );
     } catch (e) {
       throw Exception('Gagal memuat cerita milik Anda: $e');
     }
@@ -230,26 +227,22 @@ class FirestoreService {
   // ===== INTEGRASI MODERASI ADMIN (ANGGOTA 4) =====
   // Mengambil semua cerita untuk moderasi (disediakan untuk Anggota 4)
   Stream<List<StoryModel>> getAllStoriesForModeration() {
-    return _storiesCollection.snapshots().map((snapshot) {
-      final list = snapshot.docs
-          .map((doc) => StoryModel.fromFirestore(doc))
-          .toList();
-      list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-      return list;
-    });
+    return _storiesCollection.snapshots().map(
+      (snapshot) => _sortNewestFirst(
+        snapshot.docs.map((doc) => StoryModel.fromFirestore(doc)),
+      ),
+    );
   }
 
   Stream<List<StoryModel>> getAllPendingStories() {
     return _storiesCollection
         .where('status', isEqualTo: AppConstants.statusPending)
         .snapshots()
-        .map((snapshot) {
-          final stories = snapshot.docs
-              .map((doc) => StoryModel.fromFirestore(doc))
-              .toList();
-          stories.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-          return stories;
-        });
+        .map(
+          (snapshot) => _sortNewestFirst(
+            snapshot.docs.map((doc) => StoryModel.fromFirestore(doc)),
+          ),
+        );
   }
 
   // Memperbarui status moderasi oleh admin
