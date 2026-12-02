@@ -40,11 +40,11 @@ class DefaultFirebaseOptions {
   }
 
   // Konfigurasi Firebase untuk Android
-  // Package Name: com.example.khw_movie
+  // Package Name: com.ta5j.khwmovie
   // Firebase Project: khwmovie-8f74c
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyA2J0rC2Dovsm4ZgtrrNL98cggBJHxj3Qg',
-    appId: '1:112389714359:android:94049d47748ffa0d353832',
+    appId: '1:112389714359:android:1d95a9c300f67437353832',
     messagingSenderId: '112389714359',
     projectId: 'khwmovie-8f74c',
     storageBucket: 'khwmovie-8f74c.firebasestorage.app',
@@ -53,7 +53,7 @@ class DefaultFirebaseOptions {
   // Konfigurasi Firebase untuk Web (placeholder, aktifkan jika diperlukan)
   static const FirebaseOptions web = FirebaseOptions(
     apiKey: 'AIzaSyA2J0rC2Dovsm4ZgtrrNL98cggBJHxj3Qg',
-    appId: '1:112389714359:android:94049d47748ffa0d353832',
+    appId: '1:112389714359:android:1d95a9c300f67437353832',
     messagingSenderId: '112389714359',
     projectId: 'khwmovie-8f74c',
     storageBucket: 'khwmovie-8f74c.firebasestorage.app',
