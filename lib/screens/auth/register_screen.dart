@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../utils/app_constants.dart';
 import '../../utils/validators.dart';
+import '../../utils/view_state.dart';
+import '../../widgets/animated_error_banner.dart';
 
 // ===== MEMBANGUN TAMPILAN REGISTRASI =====
 class RegisterScreen extends StatefulWidget {
@@ -81,6 +83,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
+    final errorMessage = authProvider.actionState == ViewState.error ||
+            authProvider.sessionState == ViewState.error
+        ? authProvider.errorMessage
+        : null;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -146,30 +152,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                   const SizedBox(height: 20),
 
-                  // Pesan Error Jika Terjadi Kesalahan
-                  if (authProvider.errorMessage != null) ...[
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppColors.error.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: AppColors.error.withValues(alpha: 0.5)),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.error_outline, color: AppColors.error, size: 20),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              authProvider.errorMessage!,
-                              style: const TextStyle(color: AppColors.error, fontSize: 13),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                  ],
+                  AnimatedErrorBanner(message: errorMessage),
+                  const SizedBox(height: 16),
 
                   // Bidang Input Nama Lengkap
                   TextFormField(
@@ -293,7 +277,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                   // Tombol Konfirmasi Pendaftaran
                   ElevatedButton(
-                    onPressed: authProvider.isLoading ? null : _handleRegister,
+                    onPressed: switch (authProvider.actionState) {
+                      ViewState.loading => null,
+                      _ => _handleRegister,
+                    },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: AppColors.textPrimary,
@@ -303,23 +290,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                       elevation: 4,
                     ),
-                    child: authProvider.isLoading
-                        ? const SizedBox(
+                    child: switch (authProvider.actionState) {
+                      ViewState.loading => const SizedBox(
                             width: 22,
                             height: 22,
                             child: CircularProgressIndicator(
                               strokeWidth: 2.5,
                               valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                             ),
-                          )
-                        : const Text(
-                            'DAFTAR AKUN',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 1.5,
-                            ),
                           ),
+                      _ => const Text(
+                          'DAFTAR AKUN',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1.5,
+                          ),
+                        ),
+                    },
                   ),
                   const SizedBox(height: 20),
 
