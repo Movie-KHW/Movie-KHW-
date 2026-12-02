@@ -4,6 +4,9 @@ import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../utils/app_constants.dart';
 import '../../utils/validators.dart';
+import '../../utils/view_state.dart';
+import '../../widgets/animated_error_banner.dart';
+import '../../widgets/pulsing_logo.dart';
 import 'register_screen.dart';
 
 // ===== MEMBANGUN TAMPILAN LOGIN =====
@@ -62,41 +65,28 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
+    final errorMessage =
+        authProvider.actionState == ViewState.error ||
+            authProvider.sessionState == ViewState.error
+        ? authProvider.errorMessage
+        : null;
 
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 24.0,
+              vertical: 16.0,
+            ),
             child: Form(
               key: _formKey,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Logo / Ikon Horor Sinematik
-                  Container(
-                    width: 80,
-                    height: 80,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppColors.surface,
-                      border: Border.all(color: AppColors.primary, width: 2),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.primary.withValues(alpha: 0.3),
-                          blurRadius: 20,
-                          spreadRadius: 2,
-                        ),
-                      ],
-                    ),
-                    child: const Icon(
-                      Icons.movie_filter_rounded,
-                      size: 42,
-                      color: AppColors.primaryLight,
-                    ),
-                  ),
+                  const Center(child: PulsingLogo(size: 80)),
                   const SizedBox(height: 20),
 
                   // Judul dan Tagline Aplikasi
@@ -122,30 +112,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 36),
 
-                  // Pesan Error Jika Ada
-                  if (authProvider.errorMessage != null) ...[
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppColors.error.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: AppColors.error.withValues(alpha: 0.5)),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.error_outline, color: AppColors.error, size: 20),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              authProvider.errorMessage!,
-                              style: const TextStyle(color: AppColors.error, fontSize: 13),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                  ],
+                  AnimatedErrorBanner(message: errorMessage),
+                  const SizedBox(height: 18),
 
                   // Bidang Input Email
                   TextFormField(
@@ -154,8 +122,13 @@ class _LoginScreenState extends State<LoginScreen> {
                     style: const TextStyle(color: AppColors.textPrimary),
                     decoration: InputDecoration(
                       labelText: 'Alamat Email',
-                      labelStyle: const TextStyle(color: AppColors.textSecondary),
-                      prefixIcon: const Icon(Icons.email_outlined, color: AppColors.primaryLight),
+                      labelStyle: const TextStyle(
+                        color: AppColors.textSecondary,
+                      ),
+                      prefixIcon: const Icon(
+                        Icons.email_outlined,
+                        color: AppColors.primaryLight,
+                      ),
                       filled: true,
                       fillColor: AppColors.surface,
                       border: OutlineInputBorder(
@@ -164,7 +137,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: AppColors.primaryLight, width: 1.5),
+                        borderSide: const BorderSide(
+                          color: AppColors.primaryLight,
+                          width: 1.5,
+                        ),
                       ),
                     ),
                     validator: Validators.validateEmail,
@@ -178,11 +154,18 @@ class _LoginScreenState extends State<LoginScreen> {
                     style: const TextStyle(color: AppColors.textPrimary),
                     decoration: InputDecoration(
                       labelText: 'Kata Sandi',
-                      labelStyle: const TextStyle(color: AppColors.textSecondary),
-                      prefixIcon: const Icon(Icons.lock_outline, color: AppColors.primaryLight),
+                      labelStyle: const TextStyle(
+                        color: AppColors.textSecondary,
+                      ),
+                      prefixIcon: const Icon(
+                        Icons.lock_outline,
+                        color: AppColors.primaryLight,
+                      ),
                       suffixIcon: IconButton(
                         icon: Icon(
-                          _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                          _obscurePassword
+                              ? Icons.visibility_off
+                              : Icons.visibility,
                           color: AppColors.textSecondary,
                         ),
                         onPressed: () {
@@ -199,7 +182,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: AppColors.primaryLight, width: 1.5),
+                        borderSide: const BorderSide(
+                          color: AppColors.primaryLight,
+                          width: 1.5,
+                        ),
                       ),
                     ),
                     validator: Validators.validatePassword,
@@ -208,7 +194,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
                   // Tombol Masuk / Login
                   ElevatedButton(
-                    onPressed: authProvider.isLoading ? null : _handleLogin,
+                    onPressed: switch (authProvider.actionState) {
+                      ViewState.loading => null,
+                      _ => _handleLogin,
+                    },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: AppColors.textPrimary,
@@ -218,23 +207,26 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       elevation: 4,
                     ),
-                    child: authProvider.isLoading
-                        ? const SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.5,
-                              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                            ),
-                          )
-                        : const Text(
-                            'MASUK',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 1.5,
-                            ),
+                    child: switch (authProvider.actionState) {
+                      ViewState.loading => const SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            Colors.white,
                           ),
+                        ),
+                      ),
+                      _ => const Text(
+                        'MASUK',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 1.5,
+                        ),
+                      ),
+                    },
                   ),
                   const SizedBox(height: 24),
 
