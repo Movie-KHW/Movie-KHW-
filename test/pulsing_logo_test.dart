@@ -5,7 +5,9 @@ import 'package:khw_movie/widgets/pulsing_logo.dart';
 
 void main() {
   testWidgets('logo tetap terbangun selama animasi berulang', (tester) async {
-    await tester.pumpWidget(const PulsingLogo());
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: Center(child: PulsingLogo()))),
+    );
     expect(find.byType(PulsingLogo), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 300));
