@@ -10,7 +10,7 @@ plugins {
 }
 
 android {
-    namespace = "com.ta5j.khwmovie"
+    namespace = "com.example.khw_movie"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -24,7 +24,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.ta5j.khwmovie"
+        applicationId = "com.example.khw_movie"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
