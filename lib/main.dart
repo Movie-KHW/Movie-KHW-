@@ -12,6 +12,8 @@ import 'screens/auth/login_screen.dart';
 import 'screens/home_screen.dart';
 import 'utils/app_constants.dart';
 import 'firebase_options.dart';
+import 'utils/view_state.dart';
+import 'widgets/pulsing_logo.dart';
 
 // ===== INISIALISASI APLIKASI =====
 void main() async {
@@ -107,44 +109,34 @@ class AuthGate extends StatelessWidget {
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
 
-    // 1. Tampilkan layar pemuatan awal saat status autentikasi sedang diinisialisasi
-    if (!authProvider.isInitialized) {
-      return const Scaffold(
-        backgroundColor: AppColors.background,
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.movie_filter_rounded,
-                size: 64,
-                color: AppColors.primaryLight,
-              ),
-              SizedBox(height: 24),
-              CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(AppColors.primaryLight),
-              ),
-              SizedBox(height: 16),
-              Text(
-                'Menyiapkan KHW Movie...',
-                style: TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 14,
-                  letterSpacing: 1,
+    return switch (authProvider.sessionState) {
+      ViewState.initial || ViewState.loading => Scaffold(
+          backgroundColor: AppColors.background,
+          body: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const PulsingLogo(),
+                const SizedBox(height: 24),
+                const CircularProgressIndicator(
+                  valueColor:
+                      AlwaysStoppedAnimation<Color>(AppColors.primaryLight),
                 ),
-              ),
-            ],
+                const SizedBox(height: 16),
+                const Text(
+                  'Menyiapkan KHW Movie...',
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 14,
+                    letterSpacing: 1,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-      );
-    }
-
-    // 2. Jika pengguna sudah login, arahkan ke Beranda (HomeScreen)
-    if (authProvider.isAuthenticated) {
-      return const HomeScreen();
-    }
-
-    // 3. Jika pengguna belum login, arahkan ke Layar Masuk (LoginScreen)
-    return const LoginScreen();
+      ViewState.loaded => const HomeScreen(),
+      ViewState.empty || ViewState.error => const LoginScreen(),
+    };
   }
 }
