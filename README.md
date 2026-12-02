@@ -96,6 +96,26 @@ Setiap cerita baru yang dikirim oleh pengguna wajib berstatus **`pending`**. Adm
 
 ---
 
+<!-- UAS:DUWI:START -->
+## Kontribusi UAS — Duwi Galu Gandimi (2411500010)
+
+- Menambahkan/menetapkan `ViewState` bersama (`initial`, `loading`, `loaded`, `error`, `empty`) beserta extension pemeriksaan state.
+- Merefactor `StoryProvider` agar state dan pesan error publik, cerita pengguna, detail, dan aksi CRUD terpisah. Operasi moderasi tetap ditangani `ModerationProvider`.
+- Merapikan sorting cerita Firestore secara client-side tanpa `orderBy`; aturan edit dan hapus untuk cerita berstatus `pending` tetap dipertahankan.
+
+| State | Arti untuk data cerita |
+|:---|:---|
+| `initial` | Belum memulai pemuatan data. |
+| `loading` | Stream atau refresh sedang memuat data. |
+| `loaded` | Data tersedia dan daftar berisi cerita. |
+| `empty` | Pemuatan berhasil tetapi daftar tidak berisi cerita. |
+| `error` | Stream atau operasi gagal; pesan disimpan per sumber. |
+
+- Tes yang ditambahkan: `test/view_state_test.dart` dan `test/story_view_state_test.dart`. VS Code Test Runner melaporkan **11 passed, 0 failed** untuk kedua tes baru dan `test/story_test.dart`.
+- Output CLI aktual: `flutter analyze` — **No issues found**; `flutter test` — **39 passed, 1 failed**. Kegagalan pada `test/pulsing_logo_test.dart` menyatakan `No Directionality widget found` untuk `Icon`.
+- Segmen video presentasi Duwi: **StoryProvider dan ViewState**; tautan video serta timestamp belum tersedia.
+<!-- UAS:DUWI:END -->
+
 ## 📁 Struktur Folder Proyek
 
 Mengikuti standar folder resmi UTS ISB Atma Luhur:
