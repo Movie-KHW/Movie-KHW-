@@ -797,7 +797,8 @@ class _ModerationScreenState extends State<ModerationScreen>
                         }
                         if (modProvider.queueState.hasError && pendingList.isEmpty) {
                           return ErrorStateView(
-                            errorMessage: modProvider.errorMessage ?? 'Gagal memuat data.',
+                            errorMessage: modProvider.queueErrorMessage ??
+                                'Gagal memuat data.',
                             onRetry: () => modProvider.retry(),
                           );
                         }
@@ -831,7 +832,8 @@ class _ModerationScreenState extends State<ModerationScreen>
                         }
                         if (modProvider.statsState.hasError) {
                           return ErrorStateView(
-                            errorMessage: modProvider.errorMessage ?? 'Gagal memuat statistik.',
+                            errorMessage: modProvider.statsErrorMessage ??
+                                'Gagal memuat statistik.',
                             onRetry: () => modProvider.retry(),
                           );
                         }
@@ -860,7 +862,8 @@ class _ModerationScreenState extends State<ModerationScreen>
                         }
                         if (modProvider.statsState.hasError) {
                           return ErrorStateView(
-                            errorMessage: modProvider.errorMessage ?? 'Gagal memuat statistik.',
+                            errorMessage: modProvider.statsErrorMessage ??
+                                'Gagal memuat statistik.',
                             onRetry: () => modProvider.retry(),
                           );
                         }
