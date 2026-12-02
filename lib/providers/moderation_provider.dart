@@ -29,10 +29,51 @@ class ModerationProvider extends ChangeNotifier {
   // Subscription stream Firestore untuk dispose subscription (UTS P03)
   StreamSubscription<List<StoryModel>>? _moderationStoriesSubscription;
   StreamSubscription<List<StoryModel>>? _pendingStoriesSubscription;
+  bool _isDisposed = false;
+  bool _isListening = false;
 
-  ModerationProvider({FirestoreService? firestoreService})
-      : _firestoreService = firestoreService ?? FirestoreService() {
-    initModerationStreams();
+  ModerationProvider({
+    FirestoreService? firestoreService,
+    bool autoInit = true,
+  }) : _firestoreService = firestoreService ?? FirestoreService() {
+    if (autoInit) {
+      initModerationStreams();
+    }
+  }
+
+  bool get isListening => _isListening;
+
+  void syncAuthState({required bool isAdmin}) {
+    if (_isDisposed) return;
+    if (!isAdmin) {
+      if (_isListening ||
+          _moderationStoriesSubscription != null ||
+          _pendingStoriesSubscription != null ||
+          _allStories.isNotEmpty ||
+          _pendingStories.isNotEmpty) {
+        _isListening = false;
+        unawaited(_moderationStoriesSubscription?.cancel());
+        unawaited(_pendingStoriesSubscription?.cancel());
+        _moderationStoriesSubscription = null;
+        _pendingStoriesSubscription = null;
+        _allStories = [];
+        _pendingStories = [];
+        _publishedStories = [];
+        _rejectedStories = [];
+        _selectedStory = null;
+        _queueState = ViewState.initial;
+        _statsState = ViewState.initial;
+        _queueErrorMessage = null;
+        _statsErrorMessage = null;
+        _errorMessage = null;
+        notifyListeners();
+      }
+      return;
+    }
+
+    if (!_isListening) {
+      initModerationStreams();
+    }
   }
 
   // ===== GETTER STATE =====
@@ -66,6 +107,8 @@ class ModerationProvider extends ChangeNotifier {
   // ===== MEMUAT CERITA PENDING & SEMUA CERITA =====
   // Mendengarkan perubahan Firestore secara realtime menggunakan Stream snapshots
   void initModerationStreams() {
+    if (_isDisposed) return;
+    _isListening = true;
     _queueState = ViewState.loading;
     _statsState = ViewState.loading;
     _errorMessage = null;
@@ -74,14 +117,15 @@ class ModerationProvider extends ChangeNotifier {
     notifyListeners();
 
     // Batalkan langganan sebelumnya jika ada
-    _moderationStoriesSubscription?.cancel();
-    _pendingStoriesSubscription?.cancel();
+    unawaited(_moderationStoriesSubscription?.cancel());
+    unawaited(_pendingStoriesSubscription?.cancel());
 
     // 1. Stream semua cerita untuk menghitung ringkasan statistik
     _moderationStoriesSubscription = _firestoreService
         .getAllStoriesForModeration()
         .listen(
       (stories) {
+        if (_isDisposed) return;
         _allStories = stories;
         _publishedStories = stories.where((s) => s.isPublished).toList();
         _rejectedStories = stories.where((s) => s.isRejected).toList();
@@ -91,6 +135,9 @@ class ModerationProvider extends ChangeNotifier {
         notifyListeners();
       },
       onError: (error) {
+        if (_isDisposed) return;
+        unawaited(_moderationStoriesSubscription?.cancel());
+        _moderationStoriesSubscription = null;
         _statsState = ViewState.error;
         _statsErrorMessage = 'Gagal memuat statistik cerita moderasi: $error';
         notifyListeners();
@@ -102,6 +149,7 @@ class ModerationProvider extends ChangeNotifier {
         .getAllPendingStories()
         .listen(
       (stories) {
+        if (_isDisposed) return;
         _pendingStories = stories;
         _queueState = stories.isEmpty ? ViewState.empty : ViewState.loaded;
         _queueErrorMessage = null;
@@ -109,6 +157,9 @@ class ModerationProvider extends ChangeNotifier {
         notifyListeners();
       },
       onError: (error) {
+        if (_isDisposed) return;
+        unawaited(_pendingStoriesSubscription?.cancel());
+        _pendingStoriesSubscription = null;
         _queueState = ViewState.error;
         _queueErrorMessage = 'Gagal memuat antrian cerita pending: $error';
         _errorMessage = 'Gagal memuat antrian cerita pending: $error';
@@ -229,8 +280,10 @@ class ModerationProvider extends ChangeNotifier {
   @override
   void dispose() {
     // Membatalkan seluruh stream subscription Firestore agar tidak terjadi memory leak (UTS P03)
-    _moderationStoriesSubscription?.cancel();
-    _pendingStoriesSubscription?.cancel();
+    _isDisposed = true;
+    _isListening = false;
+    unawaited(_moderationStoriesSubscription?.cancel());
+    unawaited(_pendingStoriesSubscription?.cancel());
     _allStories.clear();
     _pendingStories.clear();
     _publishedStories.clear();
