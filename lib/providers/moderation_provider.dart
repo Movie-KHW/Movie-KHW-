@@ -4,9 +4,7 @@ import 'package:flutter/material.dart';
 import '../models/story_model.dart';
 import '../services/firestore_service.dart';
 import '../utils/app_constants.dart';
-
-// ===== ENUM POLA VIEW STATE (UTS P03/P05) =====
-enum ModerationViewState { initial, loading, loaded, error, empty }
+import '../utils/view_state.dart';
 
 // ===== PROVIDER MODERASI ADMIN (ANGGOTA 4 - HANIN FADHILAH) =====
 class ModerationProvider extends ChangeNotifier {
@@ -19,11 +17,12 @@ class ModerationProvider extends ChangeNotifier {
   List<StoryModel> _rejectedStories = [];
   StoryModel? _selectedStory;
 
-  // Status ViewState sesuai spesifikasi UTS P03/P05
-  ModerationViewState _viewState = ModerationViewState.initial;
-
-  // State proses aksi (Setujui / Tolak)
-  bool _isActionLoading = false;
+  // ===== VIEW STATE =====
+  ViewState _queueState = ViewState.initial;
+  ViewState _statsState = ViewState.initial;
+  ViewState _actionState = ViewState.initial;
+  String? _queueErrorMessage;
+  String? _statsErrorMessage;
   String? _errorMessage;
   String? _actionSuccessMessage;
 
@@ -43,12 +42,15 @@ class ModerationProvider extends ChangeNotifier {
   List<StoryModel> get rejectedStories => _rejectedStories;
   StoryModel? get selectedStory => _selectedStory;
 
-  ModerationViewState get viewState => _viewState;
-  bool get isLoading => _viewState == ModerationViewState.loading;
-  bool get isLoaded => _viewState == ModerationViewState.loaded;
-  bool get isError => _viewState == ModerationViewState.error;
-  bool get isEmpty => _viewState == ModerationViewState.empty;
-  bool get isActionLoading => _isActionLoading;
+  ViewState get queueState => _queueState;
+  ViewState get statsState => _statsState;
+  ViewState get actionState => _actionState;
+  ViewState get viewState => _queueState;
+  bool get isLoading => _queueState.isLoading;
+  bool get isLoaded => _queueState.isLoaded;
+  bool get isError => _queueState.hasError;
+  bool get isEmpty => _queueState.isEmpty;
+  bool get isActionLoading => _actionState.isLoading;
 
   String? get errorMessage => _errorMessage;
   String? get actionSuccessMessage => _actionSuccessMessage;
@@ -62,8 +64,11 @@ class ModerationProvider extends ChangeNotifier {
   // ===== MEMUAT CERITA PENDING & SEMUA CERITA =====
   // Mendengarkan perubahan Firestore secara realtime menggunakan Stream snapshots
   void initModerationStreams() {
-    _viewState = ModerationViewState.loading;
+    _queueState = ViewState.loading;
+    _statsState = ViewState.loading;
     _errorMessage = null;
+    _queueErrorMessage = null;
+    _statsErrorMessage = null;
     notifyListeners();
 
     // Batalkan langganan sebelumnya jika ada
@@ -79,18 +84,13 @@ class ModerationProvider extends ChangeNotifier {
         _publishedStories = stories.where((s) => s.isPublished).toList();
         _rejectedStories = stories.where((s) => s.isRejected).toList();
 
-        // Perbarui view state berdasarkan antrian pending
-        if (_pendingStories.isEmpty) {
-          _viewState = ModerationViewState.empty;
-        } else {
-          _viewState = ModerationViewState.loaded;
-        }
-        _errorMessage = null;
+        _statsState = _allStories.isEmpty ? ViewState.empty : ViewState.loaded;
+        _statsErrorMessage = null;
         notifyListeners();
       },
       onError: (error) {
-        _viewState = ModerationViewState.error;
-        _errorMessage = 'Gagal memuat data cerita moderasi: $error';
+        _statsState = ViewState.error;
+        _statsErrorMessage = 'Gagal memuat statistik cerita moderasi: $error';
         notifyListeners();
       },
     );
@@ -101,16 +101,14 @@ class ModerationProvider extends ChangeNotifier {
         .listen(
       (stories) {
         _pendingStories = stories;
-        if (stories.isEmpty) {
-          _viewState = ModerationViewState.empty;
-        } else {
-          _viewState = ModerationViewState.loaded;
-        }
+        _queueState = stories.isEmpty ? ViewState.empty : ViewState.loaded;
+        _queueErrorMessage = null;
         _errorMessage = null;
         notifyListeners();
       },
       onError: (error) {
-        _viewState = ModerationViewState.error;
+        _queueState = ViewState.error;
+        _queueErrorMessage = 'Gagal memuat antrian cerita pending: $error';
         _errorMessage = 'Gagal memuat antrian cerita pending: $error';
         notifyListeners();
       },
@@ -156,7 +154,8 @@ class ModerationProvider extends ChangeNotifier {
       return true;
     } catch (e) {
       _errorMessage = e.toString().replaceAll('Exception: ', '');
-      _setActionLoading(false);
+      _actionState = ViewState.error;
+      notifyListeners();
       return false;
     }
   }
@@ -197,14 +196,15 @@ class ModerationProvider extends ChangeNotifier {
       return true;
     } catch (e) {
       _errorMessage = e.toString().replaceAll('Exception: ', '');
-      _setActionLoading(false);
+      _actionState = ViewState.error;
+      notifyListeners();
       return false;
     }
   }
 
   // ===== HELPER STATE & PESAN =====
   void _setActionLoading(bool value) {
-    _isActionLoading = value;
+    _actionState = value ? ViewState.loading : ViewState.loaded;
     notifyListeners();
   }
 
