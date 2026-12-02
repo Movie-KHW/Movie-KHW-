@@ -51,6 +51,7 @@ class _MovieListScreenState extends State<MovieListScreen> {
         controller: _searchController,
         style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
         textInputAction: TextInputAction.search,
+        onChanged: (_) => setState(() {}),
         onSubmitted: (query) {
           movieProvider.searchMovies(query);
         },
@@ -71,6 +72,7 @@ class _MovieListScreenState extends State<MovieListScreen> {
                   ),
                   onPressed: () {
                     _searchController.clear();
+                    setState(() {});
                     movieProvider.clearSearch();
                   },
                 )
@@ -163,6 +165,8 @@ class _MovieListScreenState extends State<MovieListScreen> {
     required String? userId,
     required MovieModel movie,
   }) async {
+    if (favoriteProvider.isMovieActionPending(movie.id)) return;
+
     final wasFavorite = favoriteProvider.isFavorite(movie.id);
     final success = await favoriteProvider.toggleFavorite(
       userId: userId,
@@ -217,7 +221,10 @@ class _MovieListScreenState extends State<MovieListScreen> {
           isFavorite: favoriteProvider.isFavorite(movie.id),
           onTap: () {
             apiProvider.setSelectedMovie(movie);
-            Navigator.push(context, movieDetailRoute(movieId: movie.id));
+            Navigator.push(
+              context,
+              movieDetailRoute(movieId: movie.id, initialMovie: movie),
+            );
           },
           onFavoriteToggle: () {
             _handleToggleFavorite(
@@ -290,6 +297,7 @@ class _MovieListScreenState extends State<MovieListScreen> {
                     buttonText: 'Hapus Pencarian',
                     onButtonPressed: () {
                       _searchController.clear();
+                      setState(() {});
                       movieProvider.clearSearch();
                     },
                   ),
