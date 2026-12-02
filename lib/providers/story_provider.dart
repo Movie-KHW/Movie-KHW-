@@ -38,6 +38,7 @@ class StoryProvider extends ChangeNotifier {
   String? _actionSuccessMessage;
   int _publicStreamGeneration = 0;
   int _userStoriesStreamGeneration = 0;
+  bool _isDisposed = false;
 
   // ===== STREAM SUBSCRIPTION =====
   StreamSubscription<List<StoryModel>>? _publicStoriesSubscription;
@@ -358,9 +359,37 @@ class StoryProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  // ===== SINKRONISASI AUTH PENGGUNA =====
+  String? get userStoriesUid => _userStoriesUid;
+
+  void syncUser(String? uid) {
+    if (_isDisposed) return;
+    final normalizedUid = (uid == null || uid.trim().isEmpty) ? null : uid;
+    if (normalizedUid == null) {
+      if (_userStoriesSubscription != null ||
+          _userStoriesUid != null ||
+          _userStories.isNotEmpty) {
+        ++_userStoriesStreamGeneration;
+        unawaited(_userStoriesSubscription?.cancel());
+        _userStoriesSubscription = null;
+        _userStoriesUid = null;
+        _userStories = [];
+        _userStoriesState = ViewState.initial;
+        _userStoriesErrorMessage = null;
+        notifyListeners();
+      }
+      return;
+    }
+
+    if (_userStoriesUid != null && _userStoriesUid != normalizedUid) {
+      initUserStoriesStream(normalizedUid, restart: true);
+    }
+  }
+
   // ===== DISPOSE SUBSCRIPTION =====
   @override
   void dispose() {
+    _isDisposed = true;
     ++_publicStreamGeneration;
     ++_userStoriesStreamGeneration;
     unawaited(_publicStoriesSubscription?.cancel());
