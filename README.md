@@ -207,6 +207,19 @@ D:\Movie-KHW--main/
 
 ---
 
+<!-- UAS:FATHUR:START -->
+## Kontribusi UAS — Fathurrahman Safari Lubis (2411500025)
+
+- Mengganti `MovieProvider` menjadi `ApiProvider` dan menjadikan `ApiService` kelas Dio nyata di `lib/services/api_service.dart`, tanpa mengubah alur discover, pencarian, detail, dan pemetaan error Dio.
+- Menggunakan `ViewState` bersama untuk katalog, pencarian, detail film, serta state daftar dan aksi yang terpisah di `FavoriteProvider`. Daftar TMDB dan favorit menampilkan loading, error dengan retry, serta empty state; sorting favorit tetap dilakukan di Dart tanpa `orderBy`.
+- Menambahkan `Hero` dengan tag `poster_<movieId>` pada poster katalog, favorit, dan detail serta transisi `PageRouteBuilder` fade/slide. Poster berpindah antarlayar, sehingga animasi Hero menjaga kontinuitas visual dan tag yang sama memasangkan satu poster sumber dengan detail film yang tepat.
+- **Future vs Stream:** `Future` memberi satu hasil saat operasi selesai; contoh pada `ApiService.getHorrorMovies()` yang mengembalikan satu hasil request Dio, dan operasi Firestore `get()` yang dibaca dengan `await`. `Stream` mengirim rangkaian nilai selama berlangganan; contoh `FavoriteProvider` pada `snapshots()` dan autentikasi pada `AuthService.authStateChanges`. Subscription favorit dibatalkan di `dispose()`.
+- **Validasi yang dijalankan:** `flutter analyze` — lulus, tidak ada isu; `flutter test test\api_service_test.dart test\api_provider_test.dart test\movie_test.dart` — 17 tes lulus. `flutter test` seluruh suite — 47 lulus, 1 gagal pada `test/pulsing_logo_test.dart` karena widget `Icon` tidak mendapat `Directionality`.
+- Screenshot presentasi: (placeholder — belum tersedia).
+- Segmen video Fathur: **ApiProvider/ApiService, Future vs Stream, serta Hero transition** — (placeholder; belum direkam).
+
+<!-- UAS:FATHUR:END -->
+
 ## 🎬 Konfigurasi TMDB REST API
 
 Aplikasi memanfaatkan endpoint resmi TMDB API v3:
