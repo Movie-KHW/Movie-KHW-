@@ -45,118 +45,15 @@ class _ModerationScreenState extends State<ModerationScreen>
   }
 
   // ===== DIALOG PENOLAKAN DENGAN CATATAN =====
-  Future<String?> _showRejectionDialog(BuildContext context, StoryModel story) async {
-    final textController = TextEditingController();
-    String? validationMessage;
-
-    final result = await showDialog<String>(
+  Future<String?> _showRejectionDialog(
+    BuildContext context,
+    StoryModel story,
+  ) {
+    return showDialog<String>(
       context: context,
       barrierDismissible: false,
-      builder: (dialogCtx) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: AppColors.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: AppColors.error),
-          ),
-          title: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: AppColors.error.withValues(alpha: 0.15),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.cancel_outlined, color: AppColors.error, size: 22),
-              ),
-              const SizedBox(width: 10),
-              const Expanded(
-                child: Text(
-                  'Tolak Cerita Horor',
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Judul: "${story.title}"',
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 13,
-                  fontStyle: FontStyle.italic,
-                ),
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                'Alasan / Catatan Evaluasi Penolakan (Wajib):',
-                style: TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 6),
-              TextField(
-                controller: textController,
-                autofocus: true,
-                maxLines: 4,
-                style: const TextStyle(color: AppColors.textPrimary, fontSize: 13),
-                decoration: InputDecoration(
-                  hintText: 'Contoh: Cerita mengandung unsur plagiarisme / melanggar norma komunitas...',
-                  hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12),
-                  errorText: validationMessage,
-                  filled: true,
-                  fillColor: AppColors.background,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: AppColors.divider),
-                  ),
-                ),
-                onChanged: (_) {
-                  if (validationMessage != null) {
-                    setDialogState(() => validationMessage = null);
-                  }
-                },
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogCtx, null),
-              child: const Text('Batal', style: TextStyle(color: AppColors.textSecondary)),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.error,
-                foregroundColor: Colors.white,
-              ),
-              onPressed: () {
-                final note = textController.text.trim();
-                if (note.isEmpty) {
-                  setDialogState(() {
-                    validationMessage = 'Catatan penolakan wajib diisi untuk penulis!';
-                  });
-                } else {
-                  Navigator.pop(dialogCtx, note);
-                }
-              },
-              child: const Text('Tolak Cerita'),
-            ),
-          ],
-        ),
-      ),
+      builder: (_) => _RejectionDialog(storyTitle: story.title),
     );
-
-    textController.dispose();
-    return result;
   }
 
   // ===== KONFIRMASI PERSETUJUAN =====
@@ -891,6 +788,140 @@ class _ModerationScreenState extends State<ModerationScreen>
           ),
         );
       },
+    );
+  }
+}
+
+class _RejectionDialog extends StatefulWidget {
+  final String storyTitle;
+
+  const _RejectionDialog({required this.storyTitle});
+
+  @override
+  State<_RejectionDialog> createState() => _RejectionDialogState();
+}
+
+class _RejectionDialogState extends State<_RejectionDialog> {
+  final TextEditingController _textController = TextEditingController();
+  String? _validationMessage;
+
+  @override
+  void dispose() {
+    _textController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      backgroundColor: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: AppColors.error),
+      ),
+      title: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: AppColors.error.withValues(alpha: 0.15),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.cancel_outlined,
+              color: AppColors.error,
+              size: 22,
+            ),
+          ),
+          const SizedBox(width: 10),
+          const Expanded(
+            child: Text(
+              'Tolak Cerita Horor',
+              style: TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ],
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Judul: "${widget.storyTitle}"',
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 13,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Alasan / Catatan Evaluasi Penolakan (Wajib):',
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 6),
+          TextField(
+            controller: _textController,
+            autofocus: true,
+            maxLines: 4,
+            style: const TextStyle(color: AppColors.textPrimary, fontSize: 13),
+            decoration: InputDecoration(
+              hintText:
+                  'Contoh: Cerita mengandung unsur plagiarisme / melanggar norma komunitas...',
+              hintStyle: const TextStyle(
+                color: AppColors.textMuted,
+                fontSize: 12,
+              ),
+              errorText: _validationMessage,
+              filled: true,
+              fillColor: AppColors.background,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(color: AppColors.divider),
+              ),
+            ),
+            onChanged: (_) {
+              if (_validationMessage != null) {
+                setState(() => _validationMessage = null);
+              }
+            },
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, null),
+          child: const Text(
+            'Batal',
+            style: TextStyle(color: AppColors.textSecondary),
+          ),
+        ),
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.error,
+            foregroundColor: Colors.white,
+          ),
+          onPressed: () {
+            final note = _textController.text.trim();
+            if (note.isEmpty) {
+              setState(() {
+                _validationMessage = 'Catatan penolakan wajib diisi untuk penulis!';
+              });
+            } else {
+              Navigator.pop(context, note);
+            }
+          },
+          child: const Text('Tolak Cerita'),
+        ),
+      ],
     );
   }
 }
