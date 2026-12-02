@@ -63,7 +63,7 @@ Admin memiliki akses untuk meninjau cerita yang menunggu keputusan. Admin dapat 
 ### Langkah Instalasi & Konfigurasi Firebase
 1. **Clone repositori dan masuk ke direktori proyek:**
    ```bash
-   git clone <URL_REPO_GITHUB_KELOMPOK>
+   git clone https://github.com/Movie-KHW/Movie-KHW-.git
    cd Movie-KHW-
    ```
 2. **Instal seluruh dependensi Flutter:**
