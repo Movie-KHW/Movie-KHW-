@@ -2,10 +2,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../models/movie_model.dart';
+import '../../providers/api_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/favorite_provider.dart';
-import '../../providers/movie_provider.dart';
 import '../../utils/app_constants.dart';
+import '../../utils/view_state.dart';
 import '../../widgets/movie_card.dart';
 import '../../widgets/state_view.dart';
 import 'favorites_screen.dart';
@@ -29,7 +30,10 @@ class _MovieListScreenState extends State<MovieListScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final auth = Provider.of<AuthProvider>(context, listen: false);
       final uid = auth.firebaseUser?.uid;
-      Provider.of<FavoriteProvider>(context, listen: false).initFavoritesStream(uid);
+      Provider.of<FavoriteProvider>(
+        context,
+        listen: false,
+      ).initFavoritesStream(uid);
     });
   }
 
@@ -40,7 +44,7 @@ class _MovieListScreenState extends State<MovieListScreen> {
   }
 
   // ===== MEMBANGUN KOTAK PENCARIAN =====
-  Widget _buildSearchBar(MovieProvider movieProvider) {
+  Widget _buildSearchBar(ApiProvider movieProvider) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
       child: TextField(
@@ -53,10 +57,18 @@ class _MovieListScreenState extends State<MovieListScreen> {
         decoration: InputDecoration(
           hintText: 'Cari judul film horor (misal: The Conjuring)...',
           hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 13),
-          prefixIcon: const Icon(Icons.search, color: AppColors.textSecondary, size: 20),
+          prefixIcon: const Icon(
+            Icons.search,
+            color: AppColors.textSecondary,
+            size: 20,
+          ),
           suffixIcon: _searchController.text.isNotEmpty
               ? IconButton(
-                  icon: const Icon(Icons.clear, color: AppColors.textSecondary, size: 18),
+                  icon: const Icon(
+                    Icons.clear,
+                    color: AppColors.textSecondary,
+                    size: 18,
+                  ),
                   onPressed: () {
                     _searchController.clear();
                     movieProvider.clearSearch();
@@ -65,7 +77,10 @@ class _MovieListScreenState extends State<MovieListScreen> {
               : null,
           filled: true,
           fillColor: AppColors.surface,
-          contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
+          contentPadding: const EdgeInsets.symmetric(
+            vertical: 0,
+            horizontal: 16,
+          ),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: const BorderSide(color: AppColors.divider),
@@ -112,12 +127,14 @@ class _MovieListScreenState extends State<MovieListScreen> {
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => const FavoritesScreen(),
-                ),
+                MaterialPageRoute(builder: (_) => const FavoritesScreen()),
               );
             },
-            icon: const Icon(Icons.favorite, size: 16, color: AppColors.primaryLight),
+            icon: const Icon(
+              Icons.favorite,
+              size: 16,
+              color: AppColors.primaryLight,
+            ),
             label: Text(
               favoriteProvider.favoritesCount > 0
                   ? 'Favorit (${favoriteProvider.favoritesCount})'
@@ -162,7 +179,9 @@ class _MovieListScreenState extends State<MovieListScreen> {
                 ? '"${movie.title}" dihapus dari favorit.'
                 : '"${movie.title}" ditambahkan ke film favorit!',
           ),
-          backgroundColor: wasFavorite ? AppColors.surfaceLight : AppColors.success,
+          backgroundColor: wasFavorite
+              ? AppColors.surfaceLight
+              : AppColors.success,
           duration: const Duration(seconds: 2),
           behavior: SnackBarBehavior.floating,
         ),
@@ -171,7 +190,8 @@ class _MovieListScreenState extends State<MovieListScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            favoriteProvider.errorMessage ?? 'Gagal memperbarui film favorit.',
+            favoriteProvider.actionErrorMessage ??
+                'Gagal memperbarui film favorit.',
           ),
           backgroundColor: AppColors.error,
           behavior: SnackBarBehavior.floating,
@@ -180,10 +200,41 @@ class _MovieListScreenState extends State<MovieListScreen> {
     }
   }
 
+  // ===== DAFTAR KARTU FILM =====
+  Widget _buildMovieList({
+    required List<MovieModel> movies,
+    required FavoriteProvider favoriteProvider,
+    required ApiProvider apiProvider,
+    required String? userId,
+  }) {
+    return ListView.builder(
+      padding: const EdgeInsets.only(top: 4, bottom: 24),
+      itemCount: movies.length,
+      itemBuilder: (context, index) {
+        final movie = movies[index];
+        return MovieCard(
+          movie: movie,
+          isFavorite: favoriteProvider.isFavorite(movie.id),
+          onTap: () {
+            apiProvider.setSelectedMovie(movie);
+            Navigator.push(context, movieDetailRoute(movieId: movie.id));
+          },
+          onFavoriteToggle: () {
+            _handleToggleFavorite(
+              favoriteProvider: favoriteProvider,
+              userId: userId,
+              movie: movie,
+            );
+          },
+        );
+      },
+    );
+  }
+
   // ===== MEMBANGUN TAMPILAN =====
   @override
   Widget build(BuildContext context) {
-    final movieProvider = Provider.of<MovieProvider>(context);
+    final movieProvider = Provider.of<ApiProvider>(context);
     final favoriteProvider = Provider.of<FavoriteProvider>(context);
     final authProvider = Provider.of<AuthProvider>(context);
     final currentUserId = authProvider.firebaseUser?.uid;
@@ -221,22 +272,17 @@ class _MovieListScreenState extends State<MovieListScreen> {
             builder: (context) {
               // KONDISI 1: PENCARIAN AKTIF
               if (isSearching) {
-                // Loading State Pencarian
-                if (movieProvider.isLoadingSearch) {
-                  return const LoadingStateView(message: 'Mencari film di TMDB...');
-                }
-
-                // Error State Pencarian
-                if (movieProvider.searchErrorMessage != null) {
-                  return ErrorStateView(
-                    errorMessage: movieProvider.searchErrorMessage!,
-                    onRetry: () => movieProvider.searchMovies(movieProvider.searchQuery),
-                  );
-                }
-
-                // Empty State Pencarian
-                if (movieProvider.isSearchEmpty || movieProvider.searchResults.isEmpty) {
-                  return EmptyStateView(
+                return switch (movieProvider.searchState) {
+                  ViewState.initial || ViewState.loading =>
+                    const LoadingStateView(message: 'Mencari film di TMDB...'),
+                  ViewState.error => ErrorStateView(
+                    errorMessage:
+                        movieProvider.searchErrorMessage ??
+                        'Pencarian film gagal.',
+                    onRetry: () =>
+                        movieProvider.searchMovies(movieProvider.searchQuery),
+                  ),
+                  ViewState.empty => EmptyStateView(
                     icon: Icons.search_off_rounded,
                     title: 'Film Tidak Ditemukan',
                     message:
@@ -246,97 +292,46 @@ class _MovieListScreenState extends State<MovieListScreen> {
                       _searchController.clear();
                       movieProvider.clearSearch();
                     },
-                  );
-                }
-
-                // Loaded State Pencarian
-                return ListView.builder(
-                  padding: const EdgeInsets.only(top: 4, bottom: 24),
-                  itemCount: movieProvider.searchResults.length,
-                  itemBuilder: (context, index) {
-                    final movie = movieProvider.searchResults[index];
-                    final isFav = favoriteProvider.isFavorite(movie.id);
-
-                    return MovieCard(
-                      movie: movie,
-                      isFavorite: isFav,
-                      onTap: () {
-                        movieProvider.setSelectedMovie(movie);
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => MovieDetailScreen(movieId: movie.id),
-                          ),
-                        );
-                      },
-                      onFavoriteToggle: () {
-                        _handleToggleFavorite(
-                          favoriteProvider: favoriteProvider,
-                          userId: currentUserId,
-                          movie: movie,
-                        );
-                      },
-                    );
-                  },
-                );
+                  ),
+                  ViewState.loaded => _buildMovieList(
+                    movies: movieProvider.searchResults,
+                    favoriteProvider: favoriteProvider,
+                    apiProvider: movieProvider,
+                    userId: currentUserId,
+                  ),
+                };
               }
 
               // KONDISI 2: KATALOG UTAMA FILM HOROR
-              // Loading State Katalog
-              if (movieProvider.isLoadingCatalog && movieProvider.movies.isEmpty) {
-                return const LoadingStateView(message: 'Menghubungkan ke TMDB API...');
-              }
-
-              // Error State Katalog
-              if (movieProvider.hasCatalogError && movieProvider.movies.isEmpty) {
-                return ErrorStateView(
+              return switch (movieProvider.catalogState) {
+                ViewState.initial ||
+                ViewState.loading => const LoadingStateView(
+                  message: 'Menghubungkan ke TMDB API...',
+                ),
+                ViewState.error => ErrorStateView(
                   title: 'Gagal Memuat Film',
-                  errorMessage: movieProvider.errorMessage ?? 'Tidak dapat terhubung ke TMDB.',
-                  onRetry: () => movieProvider.fetchHorrorMovies(isRefresh: true),
-                );
-              }
-
-              // Empty State Katalog
-              if (movieProvider.isCatalogEmpty || movieProvider.movies.isEmpty) {
-                return EmptyStateView(
+                  errorMessage:
+                      movieProvider.errorMessage ??
+                      'Tidak dapat terhubung ke TMDB.',
+                  onRetry: () =>
+                      movieProvider.fetchHorrorMovies(isRefresh: true),
+                ),
+                ViewState.empty => EmptyStateView(
                   icon: Icons.movie_outlined,
                   title: 'Katalog Belum Tersedia',
-                  message: 'Tidak ada daftar film yang dapat ditampilkan saat ini.',
+                  message:
+                      'Tidak ada daftar film yang dapat ditampilkan saat ini.',
                   buttonText: 'Muat Ulang',
-                  onButtonPressed: () => movieProvider.fetchHorrorMovies(isRefresh: true),
-                );
-              }
-
-              // Loaded State Katalog
-              return ListView.builder(
-                padding: const EdgeInsets.only(top: 4, bottom: 24),
-                itemCount: movieProvider.movies.length,
-                itemBuilder: (context, index) {
-                  final movie = movieProvider.movies[index];
-                  final isFav = favoriteProvider.isFavorite(movie.id);
-
-                  return MovieCard(
-                    movie: movie,
-                    isFavorite: isFav,
-                    onTap: () {
-                      movieProvider.setSelectedMovie(movie);
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => MovieDetailScreen(movieId: movie.id),
-                        ),
-                      );
-                    },
-                    onFavoriteToggle: () {
-                      _handleToggleFavorite(
-                        favoriteProvider: favoriteProvider,
-                        userId: currentUserId,
-                        movie: movie,
-                      );
-                    },
-                  );
-                },
-              );
+                  onButtonPressed: () =>
+                      movieProvider.fetchHorrorMovies(isRefresh: true),
+                ),
+                ViewState.loaded => _buildMovieList(
+                  movies: movieProvider.movies,
+                  favoriteProvider: favoriteProvider,
+                  apiProvider: movieProvider,
+                  userId: currentUserId,
+                ),
+              };
             },
           ),
         ),
