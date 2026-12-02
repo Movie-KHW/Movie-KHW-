@@ -16,6 +16,7 @@ class AuthProvider extends ChangeNotifier {
   ViewState _sessionState = ViewState.loading;
   ViewState _actionState = ViewState.initial;
   String? _errorMessage;
+  bool _isAuthenticating = false;
 
   // Subscription untuk mendengarkan stream autentikasi Firebase
   StreamSubscription<User?>? _authSubscription;
@@ -50,6 +51,12 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> _handleAuthStateChanged(User? user) async {
+    // Abaikan emisi stream sementara selama proses login/register/logout berjalan
+    // agar tidak membaca dokumen profil sebelum registrasi selesai menulis ke Firestore.
+    if (_isAuthenticating) {
+      return;
+    }
+
     _sessionState = ViewState.loading;
     _firebaseUser = user;
     notifyListeners();
@@ -75,6 +82,7 @@ class AuthProvider extends ChangeNotifier {
     required String email,
     required String password,
   }) async {
+    _isAuthenticating = true;
     _setActionState(ViewState.loading);
     _clearErrorMessage();
 
@@ -86,12 +94,18 @@ class AuthProvider extends ChangeNotifier {
       );
       _userModel = newUser;
       _firebaseUser = _authService.currentFirebaseUser;
+      _sessionState = ViewState.loaded;
       _setActionState(ViewState.loaded);
       return true;
     } catch (e) {
+      _userModel = null;
+      _firebaseUser = _authService.currentFirebaseUser;
+      _sessionState = _firebaseUser == null ? ViewState.empty : _sessionState;
       _errorMessage = _formatError(e);
       _setActionState(ViewState.error);
       return false;
+    } finally {
+      _isAuthenticating = false;
     }
   }
 
@@ -100,6 +114,7 @@ class AuthProvider extends ChangeNotifier {
     required String email,
     required String password,
   }) async {
+    _isAuthenticating = true;
     _setActionState(ViewState.loading);
     _clearErrorMessage();
 
@@ -110,27 +125,34 @@ class AuthProvider extends ChangeNotifier {
       );
       _userModel = user;
       _firebaseUser = _authService.currentFirebaseUser;
+      _sessionState = ViewState.loaded;
       _setActionState(ViewState.loaded);
       return true;
     } catch (e) {
       _errorMessage = _formatError(e);
       _setActionState(ViewState.error);
       return false;
+    } finally {
+      _isAuthenticating = false;
     }
   }
 
   // ===== LOGOUT DARI APLIKASI =====
   Future<void> logout() async {
+    _isAuthenticating = true;
     _setActionState(ViewState.loading);
     _clearErrorMessage();
     try {
       await _authService.signOut();
       _userModel = null;
       _firebaseUser = null;
+      _sessionState = ViewState.empty;
       _setActionState(ViewState.empty);
     } catch (e) {
       _errorMessage = _formatError(e);
       _setActionState(ViewState.error);
+    } finally {
+      _isAuthenticating = false;
     }
   }
 
