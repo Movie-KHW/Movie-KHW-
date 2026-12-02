@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../utils/app_constants.dart';
+import '../../widgets/device_info_card.dart';
 import 'moderation/moderation_screen.dart';
 
 // ===== TAMPILAN PROFIL PENGGUNA =====
@@ -210,6 +211,10 @@ class ProfileScreen extends StatelessWidget {
                 ],
               ),
             ),
+            const SizedBox(height: 20),
+
+            // ===== PLATFORM CHANNEL =====
+            const DeviceInfoCard(),
             const SizedBox(height: 20),
 
             // Informasi Detail Akun
