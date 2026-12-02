@@ -66,7 +66,7 @@ class _MyStoriesScreenState extends State<MyStoriesScreen> {
               ),
             ),
             Consumer<StoryProvider>(
-              builder: (context, provider, _) {
+              builder: (consumerContext, provider, _) {
                 return ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.error,
@@ -86,26 +86,27 @@ class _MyStoriesScreenState extends State<MyStoriesScreen> {
                             isAdmin: auth.isAdmin,
                           );
 
-                          if (context.mounted) {
+                          if (dialogContext.mounted) {
                             Navigator.pop(dialogContext); // Tutup dialog
-                            if (success) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Cerita berhasil dihapus.'),
-                                  backgroundColor: AppColors.success,
+                          }
+                          if (!context.mounted) return;
+                          if (success) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Cerita berhasil dihapus.'),
+                                backgroundColor: AppColors.success,
+                              ),
+                            );
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  provider.actionErrorMessage ??
+                                      'Gagal menghapus cerita.',
                                 ),
-                              );
-                            } else {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    provider.actionErrorMessage ??
-                                        'Gagal menghapus cerita.',
-                                  ),
-                                  backgroundColor: AppColors.error,
-                                ),
-                              );
-                            }
+                                backgroundColor: AppColors.error,
+                              ),
+                            );
                           }
                         },
                   child: provider.actionState.isLoading
