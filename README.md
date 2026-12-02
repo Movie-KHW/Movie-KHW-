@@ -43,4 +43,64 @@ Admin memiliki akses untuk meninjau cerita yang menunggu keputusan. Admin dapat 
 4. **Memoderasi kiriman** — Admin membuka daftar kiriman yang menunggu peninjauan, membaca isi cerita, lalu memilih untuk menyetujui atau menolak. Cerita yang disetujui menjadi tersedia bagi pembaca; cerita yang ditolak disertai catatan peninjauan.
 5. **Menjelajahi film** — Pengguna berpindah ke katalog film, menelusuri pilihan yang tersedia, atau mencari judul tertentu. Dengan memilih poster atau kartu film, pengguna membuka halaman detail untuk melihat informasi film lebih lengkap.
 6. **Mengelola film favorit** — Pengguna menyimpan film pilihan ke daftar favorit dari katalog atau halaman detail. Daftar favorit dapat dibuka kembali untuk melihat film tersimpan atau menghapus film yang tidak lagi diinginkan.
-7. **Mengelola akun dan mengakhiri sesi** — Pengguna dapat membuka profil untuk melihat informasi akun, kemudian keluar dari aplikasi setelah selesai.
+7. **Mengelola akun dan mengakhiri sesi** — Pengguna dapat membuka profil untuk melihat informasi akun, memeriksa informasi perangkat (baterai & uji getar via Platform Channel), kemudian keluar dari aplikasi setelah selesai.
+
+## Screenshot Aplikasi
+
+> Letakkan tangkapan layar aplikasi pada folder `docs/screenshots/` (atau sesuaikan tautan gambar di bawah ini sebelum pengumpulan).
+
+| Layar Login & Registrasi | Beranda & Cerita Horor | Katalog & Detail Film | Film Favorit & Profil | Moderasi Admin |
+|:---:|:---:|:---:|:---:|:---:|
+| ![Login](docs/screenshots/login.png) | ![Cerita](docs/screenshots/stories.png) | ![Film](docs/screenshots/movies.png) | ![Favorit & Profil](docs/screenshots/favorites_profile.png) | ![Moderasi](docs/screenshots/moderation.png) |
+
+## Cara Menjalankan Aplikasi
+
+### Prasyarat
+- Flutter SDK (`^3.11.0`) & Dart SDK
+- Akun & CLI Firebase / FlutterFire (`firebase-tools` dan `flutterfire_cli`)
+- Android SDK / emulator atau perangkat fisik Android
+
+### Langkah Instalasi & Konfigurasi Firebase
+1. **Clone repositori dan masuk ke direktori proyek:**
+   ```bash
+   git clone <URL_REPO_GITHUB_KELOMPOK>
+   cd Movie-KHW-
+   ```
+2. **Instal seluruh dependensi Flutter:**
+   ```bash
+   flutter pub get
+   ```
+3. **Konfigurasi Firebase dengan `flutterfire configure`:**
+   Masuk ke akun Firebase yang memiliki proyek `khwmovie-8f74c` (atau proyek Firebase Anda sendiri), lalu jalankan:
+   ```bash
+   firebase login
+   dart pub global activate flutterfire_cli
+   flutterfire configure --project=khwmovie-8f74c --platforms=android
+   ```
+   Perintah ini akan menghasilkan/memperbarui `lib/firebase_options.dart` dan `android/app/google-services.json` agar sesuai dengan `applicationId` proyek (`com.ta5j.khwmovie`).
+4. **Pastikan aturan keamanan Firestore & Storage aktif:**
+   Salin/deploy isi file `firestore.rules` dan `storage.rules` pada Firebase Console (**Firestore Database → Rules** dan **Storage → Rules**).
+5. **Generate ikon launcher (opsional jika mengganti ikon):**
+   ```bash
+   dart run flutter_launcher_icons
+   ```
+6. **Jalankan aplikasi:**
+   ```bash
+   flutter run
+   ```
+
+### Pengujian, Analisis Kode, dan Build APK Release
+```bash
+# Analisis statis kode Dart
+flutter analyze
+
+# Menjalankan seluruh unit test dan widget test
+flutter test
+
+# Membangun APK release (konfigurasikan android/key.properties terlebih dahulu untuk signing rilis)
+flutter build apk --release
+```
+
+## Video Demo Aplikasi
+
+- **Link Video Demo & Presentasi:** `[Isi tautan YouTube / Google Drive video presentasi kelompok di sini]`
