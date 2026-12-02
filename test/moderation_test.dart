@@ -5,6 +5,7 @@ import 'package:khw_movie/models/story_model.dart';
 import 'package:khw_movie/models/user_model.dart';
 import 'package:khw_movie/providers/moderation_provider.dart';
 import 'package:khw_movie/utils/app_constants.dart';
+import 'package:khw_movie/utils/view_state.dart';
 
 void main() {
   // ===== PENGUJIAN TRANSISI STATUS & KONTRAK DATA FIRESTORE =====
@@ -153,12 +154,16 @@ void main() {
 
   // ===== PENGUJIAN POLA VIEWSTATE MODERASI =====
   group('Pengujian Unit - Pola ViewState & Validasi Provider Moderasi', () {
-    test('Validasi ModerationViewState enum mendukung pola UTS P03/P05', () {
-      expect(ModerationViewState.initial.index, equals(0));
-      expect(ModerationViewState.loading.index, equals(1));
-      expect(ModerationViewState.loaded.index, equals(2));
-      expect(ModerationViewState.error.index, equals(3));
-      expect(ModerationViewState.empty.index, equals(4));
+    test('Validasi ViewState bersama mendukung pola moderasi', () {
+      expect(ViewState.initial.index, equals(0));
+      expect(ViewState.loading.index, equals(1));
+      expect(ViewState.loaded.index, equals(2));
+      expect(ViewState.error.index, equals(3));
+      expect(ViewState.empty.index, equals(4));
+      expect(ViewState.loading.isLoading, isTrue);
+      expect(ViewState.loaded.isLoaded, isTrue);
+      expect(ViewState.error.hasError, isTrue);
+      expect(ViewState.empty.isEmpty, isTrue);
     });
 
     test('Validasi argumen penolakan cerita: Catatan kosong ditolak sistem', () async {
