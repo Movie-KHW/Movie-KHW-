@@ -52,6 +52,8 @@ class ModerationProvider extends ChangeNotifier {
   bool get isEmpty => _queueState.isEmpty;
   bool get isActionLoading => _actionState.isLoading;
 
+  String? get queueErrorMessage => _queueErrorMessage;
+  String? get statsErrorMessage => _statsErrorMessage;
   String? get errorMessage => _errorMessage;
   String? get actionSuccessMessage => _actionSuccessMessage;
 
