@@ -3,10 +3,38 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../models/movie_model.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/api_provider.dart';
 import '../../providers/favorite_provider.dart';
-import '../../providers/movie_provider.dart';
 import '../../utils/app_constants.dart';
+import '../../utils/view_state.dart';
 import '../../widgets/state_view.dart';
+
+// ===== ANIMATION ROUTE DETAIL =====
+PageRoute<void> movieDetailRoute({
+  required int movieId,
+  MovieModel? initialMovie,
+}) {
+  return PageRouteBuilder<void>(
+    pageBuilder: (context, animation, secondaryAnimation) =>
+        MovieDetailScreen(movieId: movieId, initialMovie: initialMovie),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      final curvedAnimation = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+      );
+      return FadeTransition(
+        opacity: curvedAnimation,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0.04, 0),
+            end: Offset.zero,
+          ).animate(curvedAnimation),
+          child: child,
+        ),
+      );
+    },
+  );
+}
 
 // ===== DETAIL FILM HOROR TMDB =====
 class MovieDetailScreen extends StatefulWidget {
@@ -29,19 +57,33 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
     super.initState();
     // Ambil detail lengkap dari TMDB API saat layar dibuka
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<MovieProvider>(context, listen: false)
-          .fetchMovieDetail(widget.movieId);
+      Provider.of<ApiProvider>(
+        context,
+        listen: false,
+      ).fetchMovieDetail(widget.movieId);
     });
   }
 
   // Format tanggal rilis
   String _formatReleaseDate(String? dateStr) {
-    if (dateStr == null || dateStr.trim().isEmpty) return 'Tanggal rilis tidak diketahui';
+    if (dateStr == null || dateStr.trim().isEmpty) {
+      return 'Tanggal rilis tidak diketahui';
+    }
     try {
       final date = DateTime.parse(dateStr);
       const months = [
-        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+        'Januari',
+        'Februari',
+        'Maret',
+        'April',
+        'Mei',
+        'Juni',
+        'Juli',
+        'Agustus',
+        'September',
+        'Oktober',
+        'November',
+        'Desember',
       ];
       return '${date.day} ${months[date.month - 1]} ${date.year}';
     } catch (_) {
@@ -52,49 +94,50 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
   // ===== MEMBANGUN TAMPILAN =====
   @override
   Widget build(BuildContext context) {
-    final movieProvider = Provider.of<MovieProvider>(context);
+    final movieProvider = Provider.of<ApiProvider>(context);
     final favoriteProvider = Provider.of<FavoriteProvider>(context);
     final authProvider = Provider.of<AuthProvider>(context);
     final currentUserId = authProvider.firebaseUser?.uid;
 
-    final movie = movieProvider.selectedMovie ?? widget.initialMovie;
+    final selectedMovie = movieProvider.selectedMovie;
+    final movie = selectedMovie?.id == widget.movieId
+        ? selectedMovie
+        : widget.initialMovie;
     final isFav = favoriteProvider.isFavorite(widget.movieId);
 
     return Scaffold(
       backgroundColor: AppColors.background,
       body: Builder(
         builder: (context) {
-          // 1. Loading State jika belum ada data awal sama sekali
-          if (movieProvider.detailState == MovieViewState.loading && movie == null) {
-            return Scaffold(
-              backgroundColor: AppColors.background,
-              appBar: AppBar(backgroundColor: AppColors.surface),
-              body: const LoadingStateView(message: 'Memuat informasi detail film dari TMDB...'),
-            );
-          }
-
-          // 2. Error State jika gagal dan tidak ada data awal
-          if (movieProvider.detailState == MovieViewState.error && movie == null) {
-            return Scaffold(
-              backgroundColor: AppColors.background,
-              appBar: AppBar(backgroundColor: AppColors.surface),
-              body: ErrorStateView(
-                title: 'Gagal Memuat Detail',
-                errorMessage: movieProvider.detailErrorMessage ?? 'Terjadi kesalahan pada TMDB API.',
-                onRetry: () => movieProvider.fetchMovieDetail(widget.movieId),
-              ),
-            );
-          }
-
           if (movie == null) {
-            return Scaffold(
-              backgroundColor: AppColors.background,
-              appBar: AppBar(backgroundColor: AppColors.surface),
-              body: const EmptyStateView(
-                title: 'Data Tidak Ditemukan',
-                message: 'Informasi film tidak ditemukan di server TMDB.',
+            return switch (movieProvider.detailState) {
+              ViewState.initial || ViewState.loading => Scaffold(
+                backgroundColor: AppColors.background,
+                appBar: AppBar(backgroundColor: AppColors.surface),
+                body: const LoadingStateView(
+                  message: 'Memuat informasi detail film dari TMDB...',
+                ),
               ),
-            );
+              ViewState.error => Scaffold(
+                backgroundColor: AppColors.background,
+                appBar: AppBar(backgroundColor: AppColors.surface),
+                body: ErrorStateView(
+                  title: 'Gagal Memuat Detail',
+                  errorMessage:
+                      movieProvider.detailErrorMessage ??
+                      'Terjadi kesalahan pada TMDB API.',
+                  onRetry: () => movieProvider.fetchMovieDetail(widget.movieId),
+                ),
+              ),
+              ViewState.empty || ViewState.loaded => Scaffold(
+                backgroundColor: AppColors.background,
+                appBar: AppBar(backgroundColor: AppColors.surface),
+                body: const EmptyStateView(
+                  title: 'Data Tidak Ditemukan',
+                  message: 'Informasi film tidak ditemukan di server TMDB.',
+                ),
+              ),
+            };
           }
 
           // 3. Loaded State: Tampilan Detail Sinematik
@@ -109,7 +152,9 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                   IconButton(
                     icon: Icon(
                       isFav ? Icons.favorite : Icons.favorite_border,
-                      color: isFav ? AppColors.primaryLight : AppColors.textPrimary,
+                      color: isFav
+                          ? AppColors.primaryLight
+                          : AppColors.textPrimary,
                     ),
                     tooltip: isFav ? 'Hapus dari Favorit' : 'Simpan ke Favorit',
                     onPressed: () async {
@@ -139,7 +184,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
-                                favoriteProvider.errorMessage ??
+                                favoriteProvider.actionErrorMessage ??
                                     'Gagal memperbarui favorit.',
                               ),
                               backgroundColor: AppColors.error,
@@ -160,20 +205,24 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                         Image.network(
                           movie.backdropUrl!,
                           fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) => Container(
-                            color: AppColors.surfaceLight,
-                            child: const Center(
-                              child: Icon(Icons.movie, size: 64, color: AppColors.textMuted),
-                            ),
-                          ),
+                          errorBuilder: (context, error, stackTrace) =>
+                              Container(
+                                color: AppColors.surfaceLight,
+                                child: const Center(
+                                  child: Icon(
+                                    Icons.movie,
+                                    size: 64,
+                                    color: AppColors.textMuted,
+                                  ),
+                                ),
+                              ),
                         )
                       else if (movie.posterUrl != null)
                         Image.network(
                           movie.posterUrl!,
                           fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) => Container(
-                            color: AppColors.surfaceLight,
-                          ),
+                          errorBuilder: (context, error, stackTrace) =>
+                              Container(color: AppColors.surfaceLight),
                         )
                       else
                         Container(color: AppColors.surfaceLight),
@@ -210,24 +259,34 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          // Poster Film dengan Elevasi
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(10),
-                            child: Container(
-                              width: 100,
-                              height: 150,
-                              decoration: BoxDecoration(
-                                color: AppColors.surface,
-                                border: Border.all(color: AppColors.divider),
+                          // ===== ANIMATION HERO POSTER =====
+                          Hero(
+                            tag: 'poster_${movie.id}',
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(10),
+                              child: Container(
+                                width: 100,
+                                height: 150,
+                                decoration: BoxDecoration(
+                                  color: AppColors.surface,
+                                  border: Border.all(color: AppColors.divider),
+                                ),
+                                child: movie.posterUrl != null
+                                    ? Image.network(
+                                        movie.posterUrl!,
+                                        fit: BoxFit.cover,
+                                        errorBuilder:
+                                            (context, error, stackTrace) =>
+                                                const Icon(
+                                                  Icons.movie,
+                                                  color: AppColors.textMuted,
+                                                ),
+                                      )
+                                    : const Icon(
+                                        Icons.movie,
+                                        color: AppColors.textMuted,
+                                      ),
                               ),
-                              child: movie.posterUrl != null
-                                  ? Image.network(
-                                      movie.posterUrl!,
-                                      fit: BoxFit.cover,
-                                      errorBuilder: (context, error, stackTrace) =>
-                                          const Icon(Icons.movie, color: AppColors.textMuted),
-                                    )
-                                  : const Icon(Icons.movie, color: AppColors.textMuted),
                             ),
                           ),
                           const SizedBox(width: 16),
@@ -246,7 +305,8 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                                     height: 1.2,
                                   ),
                                 ),
-                                if (movie.tagline != null && movie.tagline!.isNotEmpty) ...[
+                                if (movie.tagline != null &&
+                                    movie.tagline!.isNotEmpty) ...[
                                   const SizedBox(height: 6),
                                   Text(
                                     '"${movie.tagline}"',
@@ -268,16 +328,24 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                                         vertical: 3,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: Colors.amber.withValues(alpha: 0.15),
+                                        color: Colors.amber.withValues(
+                                          alpha: 0.15,
+                                        ),
                                         borderRadius: BorderRadius.circular(6),
                                         border: Border.all(
-                                          color: Colors.amber.withValues(alpha: 0.5),
+                                          color: Colors.amber.withValues(
+                                            alpha: 0.5,
+                                          ),
                                         ),
                                       ),
                                       child: Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          const Icon(Icons.star, color: Colors.amber, size: 16),
+                                          const Icon(
+                                            Icons.star,
+                                            color: Colors.amber,
+                                            size: 16,
+                                          ),
                                           const SizedBox(width: 4),
                                           Text(
                                             movie.formattedVote,
@@ -322,15 +390,23 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                           spacing: 8,
                           runSpacing: 6,
                           children: movie.genres!.map((g) {
-                            final isHorror = g.toLowerCase().contains('horror') ||
+                            final isHorror =
+                                g.toLowerCase().contains('horror') ||
                                 g.toLowerCase().contains('horor');
                             return Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
                               decoration: BoxDecoration(
-                                color: isHorror ? AppColors.primaryDark : AppColors.surface,
+                                color: isHorror
+                                    ? AppColors.primaryDark
+                                    : AppColors.surface,
                                 borderRadius: BorderRadius.circular(16),
                                 border: Border.all(
-                                  color: isHorror ? AppColors.primaryLight : AppColors.divider,
+                                  color: isHorror
+                                      ? AppColors.primaryLight
+                                      : AppColors.divider,
                                 ),
                               ),
                               child: Text(
@@ -338,7 +414,9 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
-                                  color: isHorror ? AppColors.textPrimary : AppColors.textSecondary,
+                                  color: isHorror
+                                      ? AppColors.textPrimary
+                                      : AppColors.textSecondary,
                                 ),
                               ),
                             );
@@ -357,7 +435,11 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.calendar_today, size: 16, color: AppColors.accent),
+                            const Icon(
+                              Icons.calendar_today,
+                              size: 16,
+                              color: AppColors.accent,
+                            ),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
@@ -409,10 +491,11 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                         child: ElevatedButton.icon(
                           onPressed: () async {
                             final wasFavorite = isFav;
-                            final success = await favoriteProvider.toggleFavorite(
-                              userId: currentUserId,
-                              movie: movie,
-                            );
+                            final success = await favoriteProvider
+                                .toggleFavorite(
+                                  userId: currentUserId,
+                                  movie: movie,
+                                );
 
                             if (context.mounted) {
                               if (success) {
@@ -438,17 +521,23 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                             color: Colors.white,
                           ),
                           label: Text(
-                            isFav ? 'Hapus dari Daftar Favorit' : 'Simpan ke Film Favorit',
+                            isFav
+                                ? 'Hapus dari Daftar Favorit'
+                                : 'Simpan ke Film Favorit',
                             style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: isFav ? AppColors.surfaceLight : AppColors.primary,
+                            backgroundColor: isFav
+                                ? AppColors.surfaceLight
+                                : AppColors.primary,
                             foregroundColor: AppColors.textPrimary,
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(10),
                               side: BorderSide(
-                                color: isFav ? AppColors.primaryLight : Colors.transparent,
+                                color: isFav
+                                    ? AppColors.primaryLight
+                                    : Colors.transparent,
                               ),
                             ),
                           ),
