@@ -14,11 +14,13 @@ class FavoriteProvider extends ChangeNotifier {
   // ===== STATE DATA =====
   List<FavoriteModel> _favorites = [];
   final Set<int> _favoriteMovieIds = <int>{};
+  final Set<int> _pendingMovieIds = <int>{};
   ViewState _listState = ViewState.initial;
   ViewState _actionState = ViewState.initial;
   String? _listErrorMessage;
   String? _actionErrorMessage;
   String? _currentUserId;
+  bool _isDisposed = false;
 
   // Langganan stream Firestore (Dart Async P01: Stream snapshots)
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>?
@@ -33,6 +35,7 @@ class FavoriteProvider extends ChangeNotifier {
 
   // ===== GETTER STATE =====
   List<FavoriteModel> get favorites => _favorites;
+  String? get currentUserId => _currentUserId;
   ViewState get listState => _listState;
   ViewState get actionState => _actionState;
   String? get listErrorMessage => _listErrorMessage;
@@ -42,25 +45,51 @@ class FavoriteProvider extends ChangeNotifier {
 
   // Pemeriksaan cepat O(1) apakah film berstatus favorit
   bool isFavorite(int movieId) => _favoriteMovieIds.contains(movieId);
+  bool isMovieActionPending(int movieId) => _pendingMovieIds.contains(movieId);
+
+  // Sinkronisasi otomatis saat status autentikasi berubah
+  void syncUser(String? userId) {
+    if (_isDisposed) return;
+    final normalizedUid =
+        (userId == null || userId.trim().isEmpty) ? null : userId;
+    if (normalizedUid == null) {
+      if (_currentUserId != null ||
+          _favoritesSubscription != null ||
+          _favorites.isNotEmpty ||
+          _favoriteMovieIds.isNotEmpty) {
+        initFavoritesStream(null);
+      }
+      return;
+    }
+    if (normalizedUid != _currentUserId ||
+        _favoritesSubscription == null ||
+        _listState == ViewState.error) {
+      initFavoritesStream(normalizedUid);
+    }
+  }
 
   // ===== MENDENGARKAN PERUBAHAN FAVORIT (STREAM LISTENER) =====
   // Menginisialisasi stream realtime data favorit milik pengguna yang sedang login
   void initFavoritesStream(String? userId) {
+    if (_isDisposed) return;
+    final normalizedUid =
+        (userId == null || userId.trim().isEmpty) ? null : userId;
+
     // Jika user sama dan stream sudah aktif, jangan re-subscribe
-    if (userId == _currentUserId &&
+    if (normalizedUid == _currentUserId &&
         _favoritesSubscription != null &&
         _listState != ViewState.error) {
       return;
     }
 
-    _currentUserId = userId;
+    _currentUserId = normalizedUid;
     final previousSubscription = _favoritesSubscription;
     _favoritesSubscription = null;
     unawaited(previousSubscription?.cancel());
     _favorites = [];
     _favoriteMovieIds.clear();
 
-    if (userId == null || userId.trim().isEmpty) {
+    if (normalizedUid == null) {
       _listState = ViewState.empty;
       _listErrorMessage = null;
       notifyListeners();
@@ -73,10 +102,11 @@ class FavoriteProvider extends ChangeNotifier {
 
     // Query Firestore hanya dengan filter userId (tanpa orderBy sesuai aturan UTS P05 Poin 7)
     _favoritesSubscription = _favoritesCollection
-        .where('userId', isEqualTo: userId)
+        .where('userId', isEqualTo: normalizedUid)
         .snapshots()
         .listen(
           (snapshot) {
+            if (_isDisposed || _currentUserId != normalizedUid) return;
             final list = snapshot.docs
                 .map((doc) => FavoriteModel.fromFirestore(doc))
                 .toList();
@@ -94,6 +124,10 @@ class FavoriteProvider extends ChangeNotifier {
             notifyListeners();
           },
           onError: (error) {
+            if (_isDisposed || _currentUserId != normalizedUid) return;
+            final failedSub = _favoritesSubscription;
+            _favoritesSubscription = null;
+            unawaited(failedSub?.cancel());
             _listState = ViewState.error;
             _listErrorMessage = 'Gagal memuat film favorit: $error';
             notifyListeners();
@@ -114,7 +148,11 @@ class FavoriteProvider extends ChangeNotifier {
       notifyListeners();
       return false;
     }
+    if (_pendingMovieIds.contains(movie.id)) {
+      return false;
+    }
 
+    _pendingMovieIds.add(movie.id);
     _actionState = ViewState.loading;
     _actionErrorMessage = null;
     notifyListeners();
@@ -137,6 +175,13 @@ class FavoriteProvider extends ChangeNotifier {
       await _favoritesCollection.doc(docId).set(newFavorite.toMap());
 
       _favoriteMovieIds.add(movie.id);
+      _favorites = [
+        newFavorite,
+        ..._favorites.where((f) => f.movieId != movie.id),
+      ];
+      if (_listState != ViewState.error) {
+        _listState = ViewState.loaded;
+      }
       _actionState = ViewState.loaded;
       notifyListeners();
       return true;
@@ -151,6 +196,8 @@ class FavoriteProvider extends ChangeNotifier {
       _actionErrorMessage = 'Terjadi kesalahan: $e';
       notifyListeners();
       return false;
+    } finally {
+      _pendingMovieIds.remove(movie.id);
     }
   }
 
@@ -165,7 +212,11 @@ class FavoriteProvider extends ChangeNotifier {
       notifyListeners();
       return false;
     }
+    if (_pendingMovieIds.contains(movieId)) {
+      return false;
+    }
 
+    _pendingMovieIds.add(movieId);
     _actionState = ViewState.loading;
     _actionErrorMessage = null;
     notifyListeners();
@@ -175,6 +226,10 @@ class FavoriteProvider extends ChangeNotifier {
       await _favoritesCollection.doc(docId).delete();
 
       _favoriteMovieIds.remove(movieId);
+      _favorites = _favorites.where((f) => f.movieId != movieId).toList();
+      if (_listState != ViewState.error) {
+        _listState = _favorites.isEmpty ? ViewState.empty : ViewState.loaded;
+      }
       _actionState = ViewState.loaded;
       notifyListeners();
       return true;
@@ -189,6 +244,8 @@ class FavoriteProvider extends ChangeNotifier {
       _actionErrorMessage = 'Terjadi kesalahan: $e';
       notifyListeners();
       return false;
+    } finally {
+      _pendingMovieIds.remove(movieId);
     }
   }
 
@@ -215,10 +272,12 @@ class FavoriteProvider extends ChangeNotifier {
   @override
   void dispose() {
     // ===== CANCEL STREAM SUBSCRIPTION =====
+    _isDisposed = true;
     unawaited(_favoritesSubscription?.cancel());
     _favoritesSubscription = null;
     _favorites.clear();
     _favoriteMovieIds.clear();
+    _pendingMovieIds.clear();
     super.dispose();
   }
 }
