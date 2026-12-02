@@ -5,6 +5,7 @@ import '../../models/story_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/story_provider.dart';
 import '../../utils/app_constants.dart';
+import '../../utils/view_state.dart';
 import 'story_form_screen.dart';
 
 // ===== DETAIL CERITA HOROR =====
@@ -52,7 +53,7 @@ class StoryDetailScreen extends StatelessWidget {
                     backgroundColor: AppColors.error,
                     foregroundColor: AppColors.textPrimary,
                   ),
-                  onPressed: provider.isActionLoading
+                  onPressed: provider.actionState.isLoading
                       ? null
                       : () async {
                           final auth = Provider.of<AuthProvider>(context, listen: false);
@@ -76,14 +77,17 @@ class StoryDetailScreen extends StatelessWidget {
                             } else {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: Text(provider.errorMessage ?? 'Gagal menghapus cerita.'),
+                                  content: Text(
+                                    provider.actionErrorMessage ??
+                                        'Gagal menghapus cerita.',
+                                  ),
                                   backgroundColor: AppColors.error,
                                 ),
                               );
                             }
                           }
                         },
-                  child: provider.isActionLoading
+                  child: provider.actionState.isLoading
                       ? const SizedBox(
                           width: 16,
                           height: 16,
