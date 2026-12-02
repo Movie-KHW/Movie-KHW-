@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../models/favorite_model.dart';
 import '../models/movie_model.dart';
 import '../utils/app_constants.dart';
+import '../utils/view_state.dart';
 
 // ===== PROVIDER FILM FAVORIT FIRESTORE =====
 class FavoriteProvider extends ChangeNotifier {
@@ -13,15 +14,18 @@ class FavoriteProvider extends ChangeNotifier {
   // ===== STATE DATA =====
   List<FavoriteModel> _favorites = [];
   final Set<int> _favoriteMovieIds = <int>{};
-  bool _isLoading = false;
-  String? _errorMessage;
+  ViewState _listState = ViewState.initial;
+  ViewState _actionState = ViewState.initial;
+  String? _listErrorMessage;
+  String? _actionErrorMessage;
   String? _currentUserId;
 
   // Langganan stream Firestore (Dart Async P01: Stream snapshots)
-  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _favoritesSubscription;
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>?
+  _favoritesSubscription;
 
   FavoriteProvider({FirebaseFirestore? firestore})
-      : _firestore = firestore ?? FirebaseFirestore.instance;
+    : _firestore = firestore ?? FirebaseFirestore.instance;
 
   // Koleksi favorites di Firestore
   CollectionReference<Map<String, dynamic>> get _favoritesCollection =>
@@ -29,8 +33,11 @@ class FavoriteProvider extends ChangeNotifier {
 
   // ===== GETTER STATE =====
   List<FavoriteModel> get favorites => _favorites;
-  bool get isLoading => _isLoading;
-  String? get errorMessage => _errorMessage;
+  ViewState get listState => _listState;
+  ViewState get actionState => _actionState;
+  String? get listErrorMessage => _listErrorMessage;
+  String? get actionErrorMessage => _actionErrorMessage;
+  bool get isLoading => _listState.isLoading;
   int get favoritesCount => _favorites.length;
 
   // Pemeriksaan cepat O(1) apakah film berstatus favorit
@@ -40,23 +47,28 @@ class FavoriteProvider extends ChangeNotifier {
   // Menginisialisasi stream realtime data favorit milik pengguna yang sedang login
   void initFavoritesStream(String? userId) {
     // Jika user sama dan stream sudah aktif, jangan re-subscribe
-    if (userId == _currentUserId && _favoritesSubscription != null) {
+    if (userId == _currentUserId &&
+        _favoritesSubscription != null &&
+        _listState != ViewState.error) {
       return;
     }
 
     _currentUserId = userId;
-    _favoritesSubscription?.cancel();
+    final previousSubscription = _favoritesSubscription;
+    _favoritesSubscription = null;
+    unawaited(previousSubscription?.cancel());
+    _favorites = [];
     _favoriteMovieIds.clear();
 
     if (userId == null || userId.trim().isEmpty) {
-      _favorites = [];
-      _isLoading = false;
+      _listState = ViewState.empty;
+      _listErrorMessage = null;
       notifyListeners();
       return;
     }
 
-    _isLoading = true;
-    _errorMessage = null;
+    _listState = ViewState.loading;
+    _listErrorMessage = null;
     notifyListeners();
 
     // Query Firestore hanya dengan filter userId (tanpa orderBy sesuai aturan UTS P05 Poin 7)
@@ -64,29 +76,29 @@ class FavoriteProvider extends ChangeNotifier {
         .where('userId', isEqualTo: userId)
         .snapshots()
         .listen(
-      (snapshot) {
-        final list = snapshot.docs
-            .map((doc) => FavoriteModel.fromFirestore(doc))
-            .toList();
+          (snapshot) {
+            final list = snapshot.docs
+                .map((doc) => FavoriteModel.fromFirestore(doc))
+                .toList();
 
-        // Pengurutan dilakukan di sisi client (Dart) berdasarkan tanggal terbaru
-        list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+            // Pengurutan dilakukan di sisi client (Dart) berdasarkan tanggal terbaru
+            list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
-        _favorites = list;
-        _favoriteMovieIds
-          ..clear()
-          ..addAll(list.map((f) => f.movieId));
+            _favorites = list;
+            _favoriteMovieIds
+              ..clear()
+              ..addAll(list.map((f) => f.movieId));
 
-        _isLoading = false;
-        _errorMessage = null;
-        notifyListeners();
-      },
-      onError: (error) {
-        _isLoading = false;
-        _errorMessage = 'Gagal memuat film favorit: $error';
-        notifyListeners();
-      },
-    );
+            _listState = list.isEmpty ? ViewState.empty : ViewState.loaded;
+            _listErrorMessage = null;
+            notifyListeners();
+          },
+          onError: (error) {
+            _listState = ViewState.error;
+            _listErrorMessage = 'Gagal memuat film favorit: $error';
+            notifyListeners();
+          },
+        );
   }
 
   // ===== MENAMBAHKAN FAVORIT =====
@@ -96,12 +108,16 @@ class FavoriteProvider extends ChangeNotifier {
     required MovieModel movie,
   }) async {
     if (userId == null || userId.trim().isEmpty) {
-      _errorMessage = 'Silakan masuk ke akun Anda untuk menyimpan film favorit.';
+      _actionState = ViewState.error;
+      _actionErrorMessage =
+          'Silakan masuk ke akun Anda untuk menyimpan film favorit.';
       notifyListeners();
       return false;
     }
 
-    _errorMessage = null;
+    _actionState = ViewState.loading;
+    _actionErrorMessage = null;
+    notifyListeners();
 
     try {
       final docId = FavoriteModel.generateDocId(userId, movie.id);
@@ -121,14 +137,18 @@ class FavoriteProvider extends ChangeNotifier {
       await _favoritesCollection.doc(docId).set(newFavorite.toMap());
 
       _favoriteMovieIds.add(movie.id);
+      _actionState = ViewState.loaded;
       notifyListeners();
       return true;
     } on FirebaseException catch (e) {
-      _errorMessage = 'Gagal menyimpan ke favorit: ${e.message ?? e.code}';
+      _actionState = ViewState.error;
+      _actionErrorMessage =
+          'Gagal menyimpan ke favorit: ${e.message ?? e.code}';
       notifyListeners();
       return false;
     } catch (e) {
-      _errorMessage = 'Terjadi kesalahan: $e';
+      _actionState = ViewState.error;
+      _actionErrorMessage = 'Terjadi kesalahan: $e';
       notifyListeners();
       return false;
     }
@@ -140,26 +160,33 @@ class FavoriteProvider extends ChangeNotifier {
     required int movieId,
   }) async {
     if (userId == null || userId.trim().isEmpty) {
-      _errorMessage = 'Pengguna belum terautentikasi.';
+      _actionState = ViewState.error;
+      _actionErrorMessage = 'Pengguna belum terautentikasi.';
       notifyListeners();
       return false;
     }
 
-    _errorMessage = null;
+    _actionState = ViewState.loading;
+    _actionErrorMessage = null;
+    notifyListeners();
 
     try {
       final docId = FavoriteModel.generateDocId(userId, movieId);
       await _favoritesCollection.doc(docId).delete();
 
       _favoriteMovieIds.remove(movieId);
+      _actionState = ViewState.loaded;
       notifyListeners();
       return true;
     } on FirebaseException catch (e) {
-      _errorMessage = 'Gagal menghapus dari favorit: ${e.message ?? e.code}';
+      _actionState = ViewState.error;
+      _actionErrorMessage =
+          'Gagal menghapus dari favorit: ${e.message ?? e.code}';
       notifyListeners();
       return false;
     } catch (e) {
-      _errorMessage = 'Terjadi kesalahan: $e';
+      _actionState = ViewState.error;
+      _actionErrorMessage = 'Terjadi kesalahan: $e';
       notifyListeners();
       return false;
     }
@@ -179,15 +206,17 @@ class FavoriteProvider extends ChangeNotifier {
 
   // ===== MENANGANI ERROR =====
   void clearError() {
-    _errorMessage = null;
+    _listErrorMessage = null;
+    _actionErrorMessage = null;
     notifyListeners();
   }
 
   // ===== DISPOSE SUBSCRIPTION =====
   @override
   void dispose() {
-    // Membatalkan stream subscription saat provider ditutup agar tidak terjadi memory leak
-    _favoritesSubscription?.cancel();
+    // ===== CANCEL STREAM SUBSCRIPTION =====
+    unawaited(_favoritesSubscription?.cancel());
+    _favoritesSubscription = null;
     _favorites.clear();
     _favoriteMovieIds.clear();
     super.dispose();
