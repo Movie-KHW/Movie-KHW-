@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/story_provider.dart';
 import '../../utils/app_constants.dart';
+import '../../utils/view_state.dart';
 import '../../widgets/state_view.dart';
 import '../../widgets/story_card.dart';
 import 'my_stories_screen.dart';
@@ -123,6 +124,25 @@ class _StoryListScreenState extends State<StoryListScreen> {
     );
   }
 
+  // ===== TAMPILAN KOSONG =====
+  Widget _buildEmptyState() {
+    final hasSearchQuery = _searchQuery.isNotEmpty;
+    return EmptyStateView(
+      icon: Icons.nightlight_outlined,
+      title: hasSearchQuery ? 'Cerita Tidak Ditemukan' : 'Belum Ada Cerita Terbit',
+      message: hasSearchQuery
+          ? 'Tidak ada kisah horor yang cocok dengan kata kunci "$_searchQuery".'
+          : 'Belum ada kisah horor yang dipublikasikan dalam kategori ini. Jadilah yang pertama membagikan cerita!',
+      buttonText: 'Tulis Cerita Baru',
+      onButtonPressed: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const StoryFormScreen()),
+        );
+      },
+    );
+  }
+
   // ===== MEMBANGUN TAMPILAN =====
   @override
   Widget build(BuildContext context) {
@@ -225,62 +245,44 @@ class _StoryListScreenState extends State<StoryListScreen> {
           onRefresh: () => storyProvider.refreshPublicStories(),
           child: Builder(
             builder: (context) {
-              // 1. Loading State
-              if (storyProvider.isLoading && storyProvider.publicStories.isEmpty) {
-                return const LoadingStateView(message: 'Memuat kisah horor...');
-              }
-
-              // 2. Error State
-              if (storyProvider.errorMessage != null && storyProvider.publicStories.isEmpty) {
-                return ErrorStateView(
-                  errorMessage: storyProvider.errorMessage!,
-                  onRetry: () => storyProvider.refreshPublicStories(),
-                );
-              }
-
-              // 3. Empty State
-              if (stories.isEmpty) {
-                return EmptyStateView(
-                  icon: Icons.nightlight_outlined,
-                  title: _searchQuery.isNotEmpty
-                      ? 'Cerita Tidak Ditemukan'
-                      : 'Belum Ada Cerita Terbit',
-                  message: _searchQuery.isNotEmpty
-                      ? 'Tidak ada kisah horor yang cocok dengan kata kunci "$_searchQuery".'
-                      : 'Belum ada kisah horor yang dipublikasikan dalam kategori ini. Jadilah yang pertama membagikan cerita!',
-                  buttonText: 'Tulis Cerita Baru',
-                  onButtonPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const StoryFormScreen(),
-                      ),
-                    );
-                  },
-                );
-              }
-
-              // 4. Loaded State: Daftar Cerita Publik
-              return ListView.builder(
-                padding: const EdgeInsets.only(top: 4, bottom: 80),
-                itemCount: stories.length,
-                itemBuilder: (context, index) {
-                  final story = stories[index];
-                  return StoryCard(
-                    story: story,
-                    showStatus: false,
-                    onTap: () {
-                      storyProvider.selectStory(story);
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => StoryDetailScreen(story: story),
-                        ),
+              switch (storyProvider.publicState) {
+                case ViewState.initial:
+                case ViewState.loading:
+                  return const LoadingStateView(
+                    message: 'Memuat kisah horor...',
+                  );
+                case ViewState.error:
+                  return ErrorStateView(
+                    errorMessage:
+                        storyProvider.publicErrorMessage ??
+                        'Gagal memuat cerita publik.',
+                    onRetry: storyProvider.retryPublicStories,
+                  );
+                case ViewState.empty:
+                  return _buildEmptyState();
+                case ViewState.loaded:
+                  if (stories.isEmpty) return _buildEmptyState();
+                  return ListView.builder(
+                    padding: const EdgeInsets.only(top: 4, bottom: 80),
+                    itemCount: stories.length,
+                    itemBuilder: (context, index) {
+                      final story = stories[index];
+                      return StoryCard(
+                        story: story,
+                        showStatus: false,
+                        onTap: () {
+                          storyProvider.selectStory(story);
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => StoryDetailScreen(story: story),
+                            ),
+                          );
+                        },
                       );
                     },
                   );
-                },
-              );
+              }
             },
           ),
         ),
