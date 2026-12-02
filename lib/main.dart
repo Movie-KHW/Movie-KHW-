@@ -42,21 +42,44 @@ class KHWMovieApp extends StatelessWidget {
         ),
 
         // Provider Anggota 2 (Duwi Galu Gandimi - 2411500010): CRUD Cerita & Cloud Storage
-        ChangeNotifierProvider<StoryProvider>(
+        ChangeNotifierProxyProvider<AuthProvider, StoryProvider>(
           create: (_) => StoryProvider(),
+          update: (_, auth, storyProvider) {
+            final provider = storyProvider ?? StoryProvider();
+            final uid = auth.firebaseUser?.uid;
+            Future.microtask(() => provider.syncUser(uid));
+            return provider;
+          },
         ),
 
         // Provider Anggota 3 (Fathurrahman Safari Lubis - 2411500025): TMDB REST API & Favorit
         ChangeNotifierProvider<ApiProvider>(
           create: (_) => ApiProvider(),
         ),
-        ChangeNotifierProvider<FavoriteProvider>(
+        ChangeNotifierProxyProvider<AuthProvider, FavoriteProvider>(
           create: (_) => FavoriteProvider(),
+          update: (_, auth, favoriteProvider) {
+            final provider = favoriteProvider ?? FavoriteProvider();
+            final uid = auth.firebaseUser?.uid;
+            if (provider.currentUserId != uid) {
+              Future.microtask(() => provider.syncUser(uid));
+            }
+            return provider;
+          },
         ),
 
         // Provider Anggota 4 (Hanin Fadhilah - 2411500033): Moderasi Admin
-        ChangeNotifierProvider<ModerationProvider>(
-          create: (_) => ModerationProvider(),
+        ChangeNotifierProxyProvider<AuthProvider, ModerationProvider>(
+          create: (_) => ModerationProvider(autoInit: false),
+          update: (_, auth, moderationProvider) {
+            final provider =
+                moderationProvider ?? ModerationProvider(autoInit: false);
+            final isAdmin = auth.isAdmin;
+            if (provider.isListening != isAdmin) {
+              Future.microtask(() => provider.syncAuthState(isAdmin: isAdmin));
+            }
+            return provider;
+          },
         ),
       ],
       child: MaterialApp(
