@@ -24,7 +24,7 @@ class StoryDetailScreen extends StatelessWidget {
   }
 
   // ===== DIALOG KONFIRMASI HAPUS =====
-  void _showDeleteDialog(BuildContext context) {
+  void _showDeleteDialog(BuildContext context, StoryModel currentStory) {
     showDialog(
       context: context,
       builder: (dialogContext) {
@@ -38,7 +38,7 @@ class StoryDetailScreen extends StatelessWidget {
             ],
           ),
           content: Text(
-            'Apakah Anda yakin ingin menghapus cerita "${story.title}"? Tindakan ini tidak dapat dibatalkan.',
+            'Apakah Anda yakin ingin menghapus cerita "${currentStory.title}"? Tindakan ini tidak dapat dibatalkan.',
             style: const TextStyle(color: AppColors.textSecondary),
           ),
           actions: [
@@ -47,7 +47,7 @@ class StoryDetailScreen extends StatelessWidget {
               child: const Text('Batal', style: TextStyle(color: AppColors.textSecondary)),
             ),
             Consumer<StoryProvider>(
-              builder: (context, provider, _) {
+              builder: (consumerContext, provider, _) {
                 return ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.error,
@@ -58,33 +58,34 @@ class StoryDetailScreen extends StatelessWidget {
                       : () async {
                           final auth = Provider.of<AuthProvider>(context, listen: false);
                           final success = await provider.deleteStory(
-                            storyId: story.id,
+                            storyId: currentStory.id,
                             authorId: auth.firebaseUser?.uid ?? '',
-                            imagePath: story.imagePath,
+                            imagePath: currentStory.imagePath,
                             isAdmin: auth.isAdmin,
                           );
 
-                          if (context.mounted) {
+                          if (dialogContext.mounted) {
                             Navigator.pop(dialogContext); // Tutup dialog
-                            if (success) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Cerita berhasil dihapus.'),
-                                  backgroundColor: AppColors.success,
+                          }
+                          if (!context.mounted) return;
+                          if (success) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Cerita berhasil dihapus.'),
+                                backgroundColor: AppColors.success,
+                              ),
+                            );
+                            Navigator.pop(context); // Kembali ke halaman sebelumnya
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  provider.actionErrorMessage ??
+                                      'Gagal menghapus cerita.',
                                 ),
-                              );
-                              Navigator.pop(context); // Kembali ke halaman sebelumnya
-                            } else {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    provider.actionErrorMessage ??
-                                        'Gagal menghapus cerita.',
-                                  ),
-                                  backgroundColor: AppColors.error,
-                                ),
-                              );
-                            }
+                                backgroundColor: AppColors.error,
+                              ),
+                            );
                           }
                         },
                   child: provider.actionState.isLoading
@@ -104,8 +105,12 @@ class StoryDetailScreen extends StatelessWidget {
   }
 
   // ===== MEMBANGUN BANNER STATUS MODERASI =====
-  Widget _buildModerationStatusBanner(BuildContext context, bool isAuthor) {
-    if (!isAuthor && story.isPublished) return const SizedBox.shrink();
+  Widget _buildModerationStatusBanner(
+    BuildContext context,
+    StoryModel currentStory,
+    bool isAuthor,
+  ) {
+    if (!isAuthor && currentStory.isPublished) return const SizedBox.shrink();
 
     Color bgColor;
     Color borderColor;
@@ -113,20 +118,20 @@ class StoryDetailScreen extends StatelessWidget {
     String title;
     String desc;
 
-    if (story.isPending) {
+    if (currentStory.isPending) {
       bgColor = AppColors.warning.withValues(alpha: 0.12);
       borderColor = AppColors.warning;
       icon = Icons.hourglass_top_rounded;
       title = 'Status: Menunggu Moderasi';
       desc =
           'Cerita ini telah dikirim dan sedang menunggu peninjauan oleh admin sebelum dipublikasikan.';
-    } else if (story.isRejected) {
+    } else if (currentStory.isRejected) {
       bgColor = AppColors.error.withValues(alpha: 0.12);
       borderColor = AppColors.error;
       icon = Icons.cancel_outlined;
       title = 'Status: Cerita Ditolak';
-      desc = story.moderationNote != null && story.moderationNote!.isNotEmpty
-          ? 'Alasan penolakan: ${story.moderationNote}\nCerita yang sudah ditinjau tidak dapat diedit atau diajukan ulang.'
+      desc = currentStory.moderationNote != null && currentStory.moderationNote!.isNotEmpty
+          ? 'Alasan penolakan: ${currentStory.moderationNote}\nCerita yang sudah ditinjau tidak dapat diedit atau diajukan ulang.'
           : 'Cerita ini belum memenuhi pedoman komunitas dan tidak dapat diedit atau diajukan ulang.';
     } else {
       bgColor = AppColors.success.withValues(alpha: 0.12);
@@ -179,12 +184,25 @@ class StoryDetailScreen extends StatelessWidget {
   }
 
   // ===== MEMBANGUN TAMPILAN =====
+  StoryModel _resolveLatestStory(StoryProvider storyProvider) {
+    for (final item in storyProvider.userStories) {
+      if (item.id == story.id) return item;
+    }
+    for (final item in storyProvider.publicStories) {
+      if (item.id == story.id) return item;
+    }
+    return story;
+  }
+
   @override
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
+    final storyProvider = Provider.of<StoryProvider>(context);
+    final currentStory = _resolveLatestStory(storyProvider);
     final currentUserId = authProvider.firebaseUser?.uid;
-    final bool isAuthor = currentUserId != null && currentUserId == story.authorId;
-    final canEditOrDelete = isAuthor && story.isPending;
+    final bool isAuthor =
+        currentUserId != null && currentUserId == currentStory.authorId;
+    final canEditOrDelete = isAuthor && currentStory.isPending;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -201,11 +219,11 @@ class StoryDetailScreen extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => StoryFormScreen(storyToEdit: story),
+                      builder: (_) => StoryFormScreen(storyToEdit: currentStory),
                     ),
                   );
                 } else if (value == 'delete') {
-                  _showDeleteDialog(context);
+                  _showDeleteDialog(context, currentStory);
                 }
               },
               itemBuilder: (context) => [
@@ -242,10 +260,10 @@ class StoryDetailScreen extends StatelessWidget {
           children: [
             // Banner Status Moderasi (jika pengguna adalah penulis atau admin)
             if (isAuthor || authProvider.isAdmin)
-              _buildModerationStatusBanner(context, isAuthor),
+              _buildModerationStatusBanner(context, currentStory, isAuthor),
 
             // Foto Sampul Cerita (jika tersedia)
-            if (story.imageUrl != null && story.imageUrl!.isNotEmpty) ...[
+            if (currentStory.imageUrl != null && currentStory.imageUrl!.isNotEmpty) ...[
               const SizedBox(height: 16),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -254,7 +272,7 @@ class StoryDetailScreen extends StatelessWidget {
                   child: AspectRatio(
                     aspectRatio: 16 / 9,
                     child: Image.network(
-                      story.imageUrl!,
+                      currentStory.imageUrl!,
                       fit: BoxFit.cover,
                       loadingBuilder: (context, child, progress) {
                         if (progress == null) return child;
@@ -295,7 +313,7 @@ class StoryDetailScreen extends StatelessWidget {
                           border: Border.all(color: AppColors.primaryLight.withValues(alpha: 0.4)),
                         ),
                         child: Text(
-                          story.category,
+                          currentStory.category,
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
@@ -303,13 +321,13 @@ class StoryDetailScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                      if (story.location != null && story.location!.isNotEmpty) ...[
+                      if (currentStory.location != null && currentStory.location!.isNotEmpty) ...[
                         const SizedBox(width: 10),
                         const Icon(Icons.location_on, size: 16, color: AppColors.accent),
                         const SizedBox(width: 3),
                         Expanded(
                           child: Text(
-                            story.location!,
+                            currentStory.location!,
                             style: const TextStyle(
                               fontSize: 12,
                               color: AppColors.accent,
@@ -324,7 +342,7 @@ class StoryDetailScreen extends StatelessWidget {
 
                   // Judul Cerita
                   Text(
-                    story.title,
+                    currentStory.title,
                     style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
@@ -348,8 +366,8 @@ class StoryDetailScreen extends StatelessWidget {
                           radius: 18,
                           backgroundColor: AppColors.primary,
                           child: Text(
-                            story.authorName.isNotEmpty
-                                ? story.authorName[0].toUpperCase()
+                            currentStory.authorName.isNotEmpty
+                                ? currentStory.authorName[0].toUpperCase()
                                 : 'A',
                             style: const TextStyle(
                               color: AppColors.textPrimary,
@@ -363,7 +381,7 @@ class StoryDetailScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                story.authorName,
+                                currentStory.authorName,
                                 style: const TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,
@@ -371,7 +389,7 @@ class StoryDetailScreen extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                'Ditulis pada ${_formatDate(story.createdAt)}',
+                                'Ditulis pada ${_formatDate(currentStory.createdAt)}',
                                 style: const TextStyle(
                                   fontSize: 11,
                                   color: AppColors.textSecondary,
@@ -380,7 +398,7 @@ class StoryDetailScreen extends StatelessWidget {
                             ],
                           ),
                         ),
-                        if (story.updatedAt != null)
+                        if (currentStory.updatedAt != null)
                           Text(
                             '(Diedit)',
                             style: const TextStyle(
@@ -399,7 +417,7 @@ class StoryDetailScreen extends StatelessWidget {
 
                   // Isi Cerita Horor
                   SelectableText(
-                    story.content,
+                    currentStory.content,
                     style: const TextStyle(
                       fontSize: 15,
                       color: AppColors.textPrimary,
@@ -419,7 +437,7 @@ class StoryDetailScreen extends StatelessWidget {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (_) => StoryFormScreen(storyToEdit: story),
+                                  builder: (_) => StoryFormScreen(storyToEdit: currentStory),
                                 ),
                               );
                             },
@@ -437,7 +455,7 @@ class StoryDetailScreen extends StatelessWidget {
                         ),
                         const SizedBox(width: 12),
                         OutlinedButton.icon(
-                          onPressed: () => _showDeleteDialog(context),
+                          onPressed: () => _showDeleteDialog(context, currentStory),
                           icon: const Icon(Icons.delete_outline, size: 18, color: AppColors.error),
                           label: const Text('Hapus', style: TextStyle(color: AppColors.error)),
                           style: OutlinedButton.styleFrom(
