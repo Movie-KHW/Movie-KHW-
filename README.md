@@ -70,6 +70,17 @@ Setiap cerita baru yang dikirim oleh pengguna wajib berstatus **`pending`**. Adm
 
 ---
 
+<!-- UAS:MELANI:START -->
+## Kontribusi Melani Astuti — 2411500036
+
+- Mengubah `AuthProvider` ke `ViewState` terpisah untuk pemulihan sesi dan aksi login/register/logout, sambil mempertahankan getter serta alur navigasi UTS.
+- Menambahkan animasi implicit `AnimatedCrossFade`/`AnimatedContainer` pada `lib/widgets/animated_error_banner.dart` agar banner error muncul dan hilang tanpa perubahan layout yang mendadak. Saat presentasi, tunjukkan perubahan pesan dari `null` menjadi error dan jelaskan bahwa Flutter menganimasikan transisi tanpa controller.
+- Menambahkan animasi explicit `ScaleTransition` dengan `AnimationController`, `Tween`, dan `CurvedAnimation` pada `lib/widgets/pulsing_logo.dart`. Logo berdenyut di splash AuthGate dan header login sebagai tanda sesi Firebase sedang disiapkan. Saat presentasi, jelaskan siklus `repeat(reverse: true)` dan pelepasan controller di `dispose()`.
+- Ikon aplikasi sementara: `assets/icon/icon.png` (1024×1024, merah `#B71C1C` pada latar `#0F0F12`); dapat diganti dengan desain final.
+- Pengujian yang disiapkan: `test/auth_view_state_test.dart`, `test/animated_error_banner_test.dart`, dan `test/pulsing_logo_test.dart`. `dart analyze` berhasil tanpa error; ada 27 info deprecation `package:flutter/material.dart` pada berkas yang sudah ada dan baru. `flutter analyze` dan `flutter test` belum dapat dijalankan karena Flutter SDK/CLI tidak tersedia di lingkungan ini.
+- Segmen video presentasi Melani: (belum tersedia)
+<!-- UAS:MELANI:END -->
+
 ## 🛠️ Arsitektur & Teknologi
 
 | Komponen | Teknologi | Keterangan / Fungsi |
