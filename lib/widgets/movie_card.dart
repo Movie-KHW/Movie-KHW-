@@ -43,66 +43,84 @@ class MovieCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // 1. Poster Film
-              ClipRRect(
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(14),
-                  bottomLeft: Radius.circular(14),
-                ),
-                child: SizedBox(
-                  width: 105,
-                  height: 155,
-                  child: movie.posterUrl != null
-                      ? Image.network(
-                          movie.posterUrl!,
-                          fit: BoxFit.cover,
-                          loadingBuilder: (context, child, progress) {
-                            if (progress == null) return child;
-                            return Container(
-                              color: AppColors.surfaceLight,
-                              child: const Center(
-                                child: SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                      AppColors.primaryLight,
+              // ===== ANIMATION HERO POSTER =====
+              Hero(
+                tag: 'poster_${movie.id}',
+                child: ClipRRect(
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(14),
+                    bottomLeft: Radius.circular(14),
+                  ),
+                  child: SizedBox(
+                    width: 105,
+                    height: 155,
+                    child: movie.posterUrl != null
+                        ? Image.network(
+                            movie.posterUrl!,
+                            fit: BoxFit.cover,
+                            loadingBuilder: (context, child, progress) {
+                              if (progress == null) return child;
+                              return Container(
+                                color: AppColors.surfaceLight,
+                                child: const Center(
+                                  child: SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                        AppColors.primaryLight,
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                            );
-                          },
-                          errorBuilder: (context, error, stackTrace) => Container(
+                              );
+                            },
+                            errorBuilder: (context, error, stackTrace) =>
+                                Container(
+                                  color: AppColors.surfaceLight,
+                                  child: const Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.movie,
+                                        color: AppColors.textMuted,
+                                        size: 36,
+                                      ),
+                                      SizedBox(height: 4),
+                                      Text(
+                                        'Tanpa Poster',
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          color: AppColors.textMuted,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                          )
+                        : Container(
                             color: AppColors.surfaceLight,
                             child: const Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(Icons.movie, color: AppColors.textMuted, size: 36),
+                                Icon(
+                                  Icons.movie,
+                                  color: AppColors.textMuted,
+                                  size: 36,
+                                ),
                                 SizedBox(height: 4),
                                 Text(
                                   'Tanpa Poster',
-                                  style: TextStyle(fontSize: 10, color: AppColors.textMuted),
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: AppColors.textMuted,
+                                  ),
                                 ),
                               ],
                             ),
                           ),
-                        )
-                      : Container(
-                          color: AppColors.surfaceLight,
-                          child: const Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.movie, color: AppColors.textMuted, size: 36),
-                              SizedBox(height: 4),
-                              Text(
-                                'Tanpa Poster',
-                                style: TextStyle(fontSize: 10, color: AppColors.textMuted),
-                              ),
-                            ],
-                          ),
-                        ),
+                  ),
                 ),
               ),
 
@@ -137,14 +155,20 @@ class MovieCard extends StatelessWidget {
                               if (onFavoriteToggle != null)
                                 IconButton(
                                   icon: Icon(
-                                    isFavorite ? Icons.favorite : Icons.favorite_border,
-                                    color: isFavorite ? AppColors.primaryLight : AppColors.textSecondary,
+                                    isFavorite
+                                        ? Icons.favorite
+                                        : Icons.favorite_border,
+                                    color: isFavorite
+                                        ? AppColors.primaryLight
+                                        : AppColors.textSecondary,
                                     size: 22,
                                   ),
                                   constraints: const BoxConstraints(),
                                   padding: const EdgeInsets.only(left: 8),
                                   onPressed: onFavoriteToggle,
-                                  tooltip: isFavorite ? 'Hapus dari favorit' : 'Tambah ke favorit',
+                                  tooltip: isFavorite
+                                      ? 'Hapus dari favorit'
+                                      : 'Tambah ke favorit',
                                 ),
                             ],
                           ),
@@ -154,16 +178,25 @@ class MovieCard extends StatelessWidget {
                           Row(
                             children: [
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
                                 decoration: BoxDecoration(
                                   color: Colors.amber.withValues(alpha: 0.15),
                                   borderRadius: BorderRadius.circular(6),
-                                  border: Border.all(color: Colors.amber.withValues(alpha: 0.5)),
+                                  border: Border.all(
+                                    color: Colors.amber.withValues(alpha: 0.5),
+                                  ),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const Icon(Icons.star, color: Colors.amber, size: 14),
+                                    const Icon(
+                                      Icons.star,
+                                      color: Colors.amber,
+                                      size: 14,
+                                    ),
                                     const SizedBox(width: 3),
                                     Text(
                                       movie.formattedVote,
@@ -186,7 +219,10 @@ class MovieCard extends StatelessWidget {
                               ),
                               const SizedBox(width: 8),
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
                                 decoration: BoxDecoration(
                                   color: AppColors.primaryDark,
                                   borderRadius: BorderRadius.circular(6),
