@@ -5,6 +5,7 @@ import '../../models/favorite_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/favorite_provider.dart';
 import '../../utils/app_constants.dart';
+import '../../utils/view_state.dart';
 import '../../widgets/state_view.dart';
 import 'movie_detail_screen.dart';
 
@@ -28,7 +29,10 @@ class FavoritesScreen extends StatelessWidget {
             children: [
               Icon(Icons.delete_outline, color: AppColors.error),
               SizedBox(width: 8),
-              Text('Hapus Favorit?', style: TextStyle(color: AppColors.textPrimary)),
+              Text(
+                'Hapus Favorit?',
+                style: TextStyle(color: AppColors.textPrimary),
+              ),
             ],
           ),
           content: Text(
@@ -38,7 +42,10 @@ class FavoritesScreen extends StatelessWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Batal', style: TextStyle(color: AppColors.textSecondary)),
+              child: const Text(
+                'Batal',
+                style: TextStyle(color: AppColors.textSecondary),
+              ),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
@@ -56,7 +63,9 @@ class FavoritesScreen extends StatelessWidget {
                   if (success) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('"${favorite.title}" dihapus dari favorit.'),
+                        content: Text(
+                          '"${favorite.title}" dihapus dari favorit.',
+                        ),
                         backgroundColor: AppColors.surfaceLight,
                         behavior: SnackBarBehavior.floating,
                       ),
@@ -65,7 +74,8 @@ class FavoritesScreen extends StatelessWidget {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
-                          favoriteProvider.errorMessage ?? 'Gagal menghapus favorit.',
+                          favoriteProvider.actionErrorMessage ??
+                              'Gagal menghapus favorit.',
                         ),
                         backgroundColor: AppColors.error,
                         behavior: SnackBarBehavior.floating,
@@ -105,25 +115,35 @@ class FavoritesScreen extends StatelessWidget {
             padding: const EdgeInsets.all(10.0),
             child: Row(
               children: [
-                // 1. Poster Film
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: SizedBox(
-                    width: 65,
-                    height: 95,
-                    child: favorite.posterUrl != null
-                        ? Image.network(
-                            favorite.posterUrl!,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) => Container(
+                // ===== ANIMATION HERO POSTER =====
+                Hero(
+                  tag: 'poster_${favorite.movieId}',
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: SizedBox(
+                      width: 65,
+                      height: 95,
+                      child: favorite.posterUrl != null
+                          ? Image.network(
+                              favorite.posterUrl!,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  Container(
+                                    color: AppColors.surfaceLight,
+                                    child: const Icon(
+                                      Icons.movie,
+                                      color: AppColors.textMuted,
+                                    ),
+                                  ),
+                            )
+                          : Container(
                               color: AppColors.surfaceLight,
-                              child: const Icon(Icons.movie, color: AppColors.textMuted),
+                              child: const Icon(
+                                Icons.movie,
+                                color: AppColors.textMuted,
+                              ),
                             ),
-                          )
-                        : Container(
-                            color: AppColors.surfaceLight,
-                            child: const Icon(Icons.movie, color: AppColors.textMuted),
-                          ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -180,7 +200,10 @@ class FavoritesScreen extends StatelessWidget {
 
                 // 3. Tombol Hapus Favorit
                 IconButton(
-                  icon: const Icon(Icons.delete_outline, color: AppColors.error),
+                  icon: const Icon(
+                    Icons.delete_outline,
+                    color: AppColors.error,
+                  ),
                   tooltip: 'Hapus dari Favorit',
                   onPressed: onRemove,
                 ),
@@ -219,62 +242,54 @@ class FavoritesScreen extends StatelessWidget {
       ),
       body: Builder(
         builder: (context) {
-          // 1. Loading State
-          if (favoriteProvider.isLoading && favorites.isEmpty) {
-            return const LoadingStateView(message: 'Memuat daftar film favorit...');
-          }
-
-          // 2. Error State
-          if (favoriteProvider.errorMessage != null && favorites.isEmpty) {
-            return ErrorStateView(
-              errorMessage: favoriteProvider.errorMessage!,
-              onRetry: () => favoriteProvider.initFavoritesStream(currentUserId),
-            );
-          }
-
-          // 3. Empty State
-          if (favorites.isEmpty) {
-            return EmptyStateView(
+          return switch (favoriteProvider.listState) {
+            ViewState.initial || ViewState.loading => const LoadingStateView(
+              message: 'Memuat daftar film favorit...',
+            ),
+            ViewState.error => ErrorStateView(
+              errorMessage:
+                  favoriteProvider.listErrorMessage ??
+                  'Gagal memuat film favorit.',
+              onRetry: () =>
+                  favoriteProvider.initFavoritesStream(currentUserId),
+            ),
+            ViewState.empty => EmptyStateView(
               icon: Icons.favorite_border,
               title: 'Belum Ada Film Favorit',
               message:
                   'Anda belum menandai film horor sebagai favorit. Jelajahi katalog dan tekan ikon hati pada film yang Anda sukai!',
               buttonText: 'Jelajahi Katalog',
               onButtonPressed: () => Navigator.pop(context),
-            );
-          }
-
-          // 4. Loaded State: Daftar Film Favorit
-          return ListView.builder(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            itemCount: favorites.length,
-            itemBuilder: (context, index) {
-              final item = favorites[index];
-              return _buildFavoriteItem(
-                context: context,
-                favorite: item,
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => MovieDetailScreen(
+            ),
+            ViewState.loaded => ListView.builder(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              itemCount: favorites.length,
+              itemBuilder: (context, index) {
+                final item = favorites[index];
+                return _buildFavoriteItem(
+                  context: context,
+                  favorite: item,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      movieDetailRoute(
                         movieId: item.movieId,
                         initialMovie: item.toMovieModel(),
                       ),
-                    ),
-                  );
-                },
-                onRemove: () {
-                  _showRemoveFavoriteDialog(
-                    context,
-                    favoriteProvider,
-                    currentUserId,
-                    item,
-                  );
-                },
-              );
-            },
-          );
+                    );
+                  },
+                  onRemove: () {
+                    _showRemoveFavoriteDialog(
+                      context,
+                      favoriteProvider,
+                      currentUserId,
+                      item,
+                    );
+                  },
+                );
+              },
+            ),
+          };
         },
       ),
     );
