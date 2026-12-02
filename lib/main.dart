@@ -6,7 +6,7 @@ import 'package:provider/provider.dart';
 import 'providers/auth_provider.dart';
 import 'providers/favorite_provider.dart';
 import 'providers/moderation_provider.dart';
-import 'providers/movie_provider.dart';
+import 'providers/api_provider.dart';
 import 'providers/story_provider.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/home_screen.dart';
@@ -47,8 +47,8 @@ class KHWMovieApp extends StatelessWidget {
         ),
 
         // Provider Anggota 3 (Fathurrahman Safari Lubis - 2411500025): TMDB REST API & Favorit
-        ChangeNotifierProvider<MovieProvider>(
-          create: (_) => MovieProvider(),
+        ChangeNotifierProvider<ApiProvider>(
+          create: (_) => ApiProvider(),
         ),
         ChangeNotifierProvider<FavoriteProvider>(
           create: (_) => FavoriteProvider(),
