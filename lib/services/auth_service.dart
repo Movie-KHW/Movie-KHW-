@@ -49,7 +49,7 @@ class AuthService {
       final newUser = UserModel(
         uid: firebaseUser.uid,
         displayName: name.trim(),
-        email: email.trim(),
+        email: (firebaseUser.email ?? email.trim()).toLowerCase(),
         role: AppConstants.roleUser, // Sesuai aturan: akun baru selalu berstatus 'user'
         createdAt: DateTime.now(),
       );
@@ -106,7 +106,7 @@ class AuthService {
       final fallbackProfile = UserModel(
         uid: firebaseUser.uid,
         displayName: firebaseUser.displayName ?? 'Pengguna KHW',
-        email: firebaseUser.email ?? email.trim(),
+        email: (firebaseUser.email ?? email.trim()).toLowerCase(),
         role: AppConstants.roleUser, // Tidak boleh otomatis menjadi admin
         createdAt: DateTime.now(),
       );
