@@ -6,6 +6,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/moderation_provider.dart';
 import '../../utils/app_constants.dart';
 import '../../widgets/state_view.dart';
+import '../../services/platform_service.dart';
 
 // ===== PANEL MODERASI ADMIN (ANGGOTA 4 - HANIN FADHILAH) =====
 class ModerationScreen extends StatefulWidget {
@@ -278,7 +279,6 @@ class _ModerationScreenState extends State<ModerationScreen>
       ),
     );
   }
-
   // Menampilkan pesan snackbar
   void _showNotification(BuildContext context, String message, {required bool isError}) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -507,6 +507,9 @@ class _ModerationScreenState extends State<ModerationScreen>
                                 isError: !success,
                               );
                             }
+                            if (success) {
+                              await PlatformService().vibrate(durationMs: 100);
+                            }
                           }
                         },
                   icon: const Icon(Icons.close, size: 18),
@@ -538,6 +541,9 @@ class _ModerationScreenState extends State<ModerationScreen>
                                     : (moderationProvider.errorMessage ?? 'Gagal menyetujui cerita.'),
                                 isError: !success,
                               );
+                            }
+                            if (success) {
+                              await PlatformService().vibrate(durationMs: 180);
                             }
                           }
                         },
@@ -786,10 +792,10 @@ class _ModerationScreenState extends State<ModerationScreen>
                     // Tab 1: Antrian Cerita Pending
                     Builder(
                       builder: (context) {
-                        if (modProvider.isLoading && pendingList.isEmpty) {
+                        if (modProvider.queueState.isLoading && pendingList.isEmpty) {
                           return const LoadingStateView(message: 'Memuat antrian moderasi...');
                         }
-                        if (modProvider.isError && pendingList.isEmpty) {
+                        if (modProvider.queueState.hasError && pendingList.isEmpty) {
                           return ErrorStateView(
                             errorMessage: modProvider.errorMessage ?? 'Gagal memuat data.',
                             onRetry: () => modProvider.retry(),
@@ -820,6 +826,15 @@ class _ModerationScreenState extends State<ModerationScreen>
                     // Tab 2: Riwayat Cerita Diterbitkan
                     Builder(
                       builder: (context) {
+                        if (modProvider.statsState.isLoading) {
+                          return const LoadingStateView(message: 'Memuat riwayat moderasi...');
+                        }
+                        if (modProvider.statsState.hasError) {
+                          return ErrorStateView(
+                            errorMessage: modProvider.errorMessage ?? 'Gagal memuat statistik.',
+                            onRetry: () => modProvider.retry(),
+                          );
+                        }
                         if (publishedList.isEmpty) {
                           return const EmptyStateView(
                             icon: Icons.check_circle_outline,
@@ -840,6 +855,15 @@ class _ModerationScreenState extends State<ModerationScreen>
                     // Tab 3: Riwayat Cerita Ditolak
                     Builder(
                       builder: (context) {
+                        if (modProvider.statsState.isLoading) {
+                          return const LoadingStateView(message: 'Memuat riwayat moderasi...');
+                        }
+                        if (modProvider.statsState.hasError) {
+                          return ErrorStateView(
+                            errorMessage: modProvider.errorMessage ?? 'Gagal memuat statistik.',
+                            onRetry: () => modProvider.retry(),
+                          );
+                        }
                         if (rejectedList.isEmpty) {
                           return const EmptyStateView(
                             icon: Icons.cancel_outlined,
