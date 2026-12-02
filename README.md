@@ -1,5 +1,5 @@
 # KHW Movie — Horror Stories & Movie Discovery
-> **Proyek Ujian Tengah Semester (UTS) — Pemrograman Multi Platform Lanjutan**  
+> **Proyek Ujian Akhir Semester (UAS) — Pemrograman Multi Platform**
 > **Program Studi Strata 1 Teknologi Informasi — Kelas TA5J**  
 > **Fakultas Teknologi Informasi — Institut Sains dan Bisnis (ISB) Atma Luhur Pangkalpinang**  
 > **Tahun Akademik 2026/2027 Semester Ganjil**  
@@ -9,9 +9,9 @@
 
 ## 👥 Identitas Anggota & Pembagian Tugas Baku
 
-Sesuai instruksi baku lembar soal UTS Halaman 4:
+Sesuai pembagian tugas UAS:
 
-| No | Nama Mahasiswa | NIM | Peran Baku Sesuai Ketentuan UTS |
+| No | Nama Mahasiswa | NIM | Peran UAS |
 |:--:|:---|:---:|:---|
 | 1 | **Melani Astuti** | **2411500036** | **Anggota 1**: Auth + navigasi + struktur folder |
 | 2 | **Duwi Galu Gandimi** | **2411500010** | **Anggota 2**: Firestore CRUD + Model/Service/Provider + ViewState |
@@ -234,16 +234,28 @@ flutter run --dart-define=TMDB_API_KEY=kunci_api_tmdb_anda
 
 ---
 
+<!-- UAS:HANIN:START -->
+## Kontribusi Hanin Fadhilah — 2411500033
+
+- **Platform Channel:** menambahkan `MethodChannel('com.ta5j.khwmovie/device')` dengan `getBatteryLevel` dan `vibrate(durationMs)`, implementasi Kotlin berbasis `BatteryManager`, `Vibrator`, dan `VibratorManager`, serta fallback aman saat plugin tidak tersedia.
+- **Demo perangkat:** kartu informasi baterai/getar tersedia di profil; getaran pendek juga dipicu setelah persetujuan atau penolakan cerita berhasil.
+- **ViewState moderasi:** `ModerationProvider` memakai enum bersama `ViewState` dan memisahkan `queueState`, `statsState`, dan `actionState`.
+- **Identitas/build:** application ID dan namespace Android `com.ta5j.khwmovie`, label `KHW Movie`, serta versi aplikasi tanpa label UTS.
+- **Keamanan signing:** release memakai `android/key.properties` bila ada dan tetap fallback ke debug ketika file tersebut belum tersedia. Keystore/password tidak disimpan dalam repository.
+- **Pengujian:** `test/platform_service_test.dart` menguji battery, vibrate, dan fallback error; `test/state_view_test.dart` menguji Loading/Empty/Error beserta callback retry; `test/moderation_test.dart` diperbarui ke `ViewState`.
+- **Segmen video Hanin:** (belum tersedia)
+<!-- UAS:HANIN:END -->
+
 ## 🚀 Panduan Instalasi & Menjalankan Aplikasi
 
 ### 1. Prasyarat Sistem
-- **Flutter SDK**: Versi 3.19.x hingga 3.24.x (Channel Stable)
-- **Dart SDK**: Versi 3.3.x atau lebih baru
+- **Flutter SDK**: Versi Stable yang menyediakan Dart SDK sesuai constraint `sdk: ^3.11.0`
+- **Dart SDK**: Sesuai constraint proyek `sdk: ^3.11.0`
 - **Android Studio** atau **VS Code** dengan ekstensi Flutter/Dart
 - Perangkat fisik Android atau Emulator Android dengan koneksi internet aktif.
 
 ### 2. Konfigurasi Firebase (FlutterFire CLI)
-File konfigurasi `lib/firebase_options.dart` telah disertakan dalam repositori proyek (tidak dimasukkan ke `.gitignore` sesuai instruksi UTS Halaman 4 Poin 1).
+File konfigurasi `lib/firebase_options.dart` wajib di-commit dan tidak boleh dimasukkan ke `.gitignore`.
 
 Untuk mengaitkan ulang ke Firebase project milik dosen atau penguji:
 ```bash
@@ -342,12 +354,11 @@ Status: **32 Tests Passed, 0 Failed, 0 Skipped**.
 
 ## 📹 Video Presentasi Bedah Kode (Anti Penumpang Gelap)
 
-Sesuai instruksi baku lembar soal UTS Halaman 3–4:
+Sesuai ketentuan presentasi UAS:
 - **Format**: Rekaman Zoom Gallery View (seluruh anggota menyalakan kamera pada 1 menit pertama).
 - **Durasi Video**: 12–15 menit (Kelompok 4 orang).
 - **Ketentuan Individu**: Setiap anggota WAJIB mendapat giliran *screen-share* dan berbicara minimal 3 menit untuk membedah kode serta menjelaskan alur program bagiannya.
-- **Tautan Video**: *(Tautan Google Drive video presentasi akan dicantumkan di sini sebelum batas pengumpulan H+7 pukul 23.59 WIB)*:
-  `https://drive.google.com/file/d/khw-movie-uts-presentation/view?usp=sharing`
+- **Tautan Video**: (belum tersedia)
 
 ---
 
@@ -358,7 +369,7 @@ Sesuai instruksi baku lembar soal UTS Halaman 3–4:
 | **Segmen 1** | **Melani Astuti** | 2411500036 | - Perkenalan pembuka kelompok.<br>- Fondasi aplikasi & `lib/main.dart` (`MultiProvider`, `AuthGate`).<br>- Firebase Authentication (`AuthService`, `AuthProvider`).<br>- Alur Register, Login, Logout, dan listener `Stream<User?>` (`authStateChanges()`).<br>- Struktur model `UserModel` dan dokumen Firestore `users/{uid}`. |
 | **Segmen 2** | **Duwi Galu Gandimi** | 2411500010 | - Modul CRUD Cerita Horor Komunitas (`StoryModel`, `FirestoreService`).<br>- Status awal cerita wajib `pending` dan validasi formulir input.<br>- Pola ViewState (`loading`, `loaded`, `error`, `empty`) pada `StoryProvider`.<br>- Layanan `StorageService` untuk berkas foto pendukung.<br>- Tampilan Daftar Cerita Publik, Cerita Saya, dan Formulir Cerita. |
 | **Segmen 3** | **Fathurrahman Safari Lubis** | 2411500025 | - Integrasi TMDB REST API menggunakan `Dio` (`MovieApiService`).<br>- Pengambilan film horor (`genre=27`), pencarian film, dan detail film.<br>- Penjelasan perbedaan fundamental `Future` vs `Stream` dalam Dart Async P01.<br>- Penanganan `DioException` dan safe parsing JSON pada `MovieModel`.<br>- Modul Favorit Firestore dengan ID dokumen deterministik `{uid}_{movieId}`. |
-| **Segmen 4** | **Hanin Fadhilah** | 2411500033 | - Panel Moderasi Admin (`ModerationProvider` & `ModerationScreen`).<br>- Alur persetujuan cerita (`published`) dan penolakan cerita disertai catatan (`rejected`).<br>- Penegakan keamanan melalui `firestore.rules` dan `storage.rules`.<br>- Mekanisme penetapan role admin tepercaya (Console vs Custom Claims).<br>- Laporan pengujian otomatis (`flutter analyze` 0 issues & 32 tests passed) serta penutup. |
+| **Segmen 4** | **Hanin Fadhilah** | 2411500033 | - Panel Moderasi Admin (`ModerationProvider` & `ModerationScreen`).<br>- Alur persetujuan cerita (`published`) dan penolakan cerita disertai catatan (`rejected`).<br>- Platform Channel untuk baterai/getar, identitas Android, dan signing rilis.<br>- Pengujian platform/channel, widget state, dan moderasi.<br>- Penutup. |
 
 ---
 
