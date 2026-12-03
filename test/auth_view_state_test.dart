@@ -1,4 +1,5 @@
 // ===== PENGUJIAN VIEW STATE AUTENTIKASI =====
+import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart' hide AuthProvider;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:khw_movie/models/user_model.dart';
@@ -30,6 +31,7 @@ void main() {
 
     expect(success, isTrue);
     expect(provider.actionState, ViewState.loaded);
+    expect(provider.sessionState, ViewState.loaded);
     expect(provider.userModel, userModel);
   });
 
@@ -52,17 +54,67 @@ void main() {
     expect(provider.actionState, ViewState.error);
     expect(provider.errorMessage, 'Kredensial tidak valid');
   });
+
+  test('registrasi mempertahankan userModel meski stream auth emit di tengah proses', () async {
+    final authController = StreamController<User?>.broadcast();
+    addTearDown(authController.close);
+
+    final provider = AuthProvider(
+      authService: FakeAuthService(
+        userModel,
+        authStream: authController.stream,
+        onRegisterEmit: () => authController.add(null),
+      ),
+    );
+    addTearDown(provider.dispose);
+
+    authController.add(null);
+    await Future<void>.delayed(Duration.zero);
+
+    final success = await provider.register(
+      name: userModel.displayName,
+      email: userModel.email,
+      password: 'password123',
+    );
+
+    expect(success, isTrue);
+    expect(provider.sessionState, ViewState.loaded);
+    expect(provider.actionState, ViewState.loaded);
+    expect(provider.userModel, userModel);
+  });
+
+  test('logout mengosongkan sesi dan userModel ke state empty', () async {
+    final provider = AuthProvider(authService: FakeAuthService(userModel));
+    addTearDown(provider.dispose);
+    await Future<void>.delayed(Duration.zero);
+
+    await provider.login(email: userModel.email, password: 'password');
+    expect(provider.sessionState, ViewState.loaded);
+
+    await provider.logout();
+    expect(provider.sessionState, ViewState.empty);
+    expect(provider.actionState, ViewState.empty);
+    expect(provider.userModel, isNull);
+  });
 }
 
 // ===== FAKE AUTH SERVICE TANPA FIREBASE =====
 class FakeAuthService implements AuthService {
-  FakeAuthService(this.userModel, {this.loginError});
+  FakeAuthService(
+    this.userModel, {
+    this.loginError,
+    Stream<User?>? authStream,
+    this.onRegisterEmit,
+  }) : _authStream = authStream;
 
   final UserModel userModel;
   final Object? loginError;
+  final Stream<User?>? _authStream;
+  final void Function()? onRegisterEmit;
 
   @override
-  Stream<User?> get authStateChanges => Stream<User?>.value(null);
+  Stream<User?> get authStateChanges =>
+      _authStream ?? Stream<User?>.value(null);
 
   @override
   User? get currentFirebaseUser => null;
@@ -72,7 +124,11 @@ class FakeAuthService implements AuthService {
     required String name,
     required String email,
     required String password,
-  }) async => userModel;
+  }) async {
+    onRegisterEmit?.call();
+    await Future<void>.delayed(Duration.zero);
+    return userModel;
+  }
 
   @override
   Future<UserModel> signInWithEmailAndPassword({
