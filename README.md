@@ -39,7 +39,7 @@ Admin memiliki akses untuk meninjau cerita yang menunggu keputusan. Admin dapat 
 
 1. **Memulai dan masuk akun** — Pengguna membuka aplikasi, lalu masuk dengan akun yang sudah dimiliki atau mendaftar akun baru. Setelah autentikasi berhasil, pengguna menuju halaman utama untuk memilih fitur.
 2. **Membaca cerita komunitas** — Dari halaman cerita, pengguna menjelajahi daftar cerita yang telah diterbitkan. Pengguna dapat membuka sebuah cerita untuk membaca isi dan informasi pendukungnya.
-3. **Mengirim cerita** — Pengguna mengisi cerita horor dan dapat menyertakan foto. Setelah dikirim, cerita masuk ke tahap peninjauan dan belum ditampilkan sebagai cerita terbit. Penulis dapat melihat perkembangan status ceritanya melalui bagian cerita milik pengguna.
+3. **Mengirim cerita** — Pengguna mengisi judul, kategori, lokasi kejadian (opsional), dan isi cerita horor. Setelah dikirim, cerita masuk ke tahap peninjauan dan belum ditampilkan sebagai cerita terbit. Penulis dapat melihat perkembangan status ceritanya melalui bagian cerita milik pengguna.
 4. **Memoderasi kiriman** — Admin membuka daftar kiriman yang menunggu peninjauan, membaca isi cerita, lalu memilih untuk menyetujui atau menolak. Cerita yang disetujui menjadi tersedia bagi pembaca; cerita yang ditolak disertai catatan peninjauan.
 5. **Menjelajahi film** — Pengguna berpindah ke katalog film, menelusuri pilihan yang tersedia, atau mencari judul tertentu. Dengan memilih poster atau kartu film, pengguna membuka halaman detail untuk melihat informasi film lebih lengkap.
 6. **Mengelola film favorit** — Pengguna menyimpan film pilihan ke daftar favorit dari katalog atau halaman detail. Daftar favorit dapat dibuka kembali untuk melihat film tersimpan atau menghapus film yang tidak lagi diinginkan.
