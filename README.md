@@ -49,27 +49,177 @@ Admin memiliki akses untuk meninjau cerita yang menunggu keputusan. Admin dapat 
 
 ### Versi Browser — Role User
 
-| Login | Register | Beranda | Cerita | Input Cerita | Cerita Saya | Katalog Film | Detail Film | Favorit | Profil |
-|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/browser/user/login.png" alt="Login Browser User" width="180" /> | <img src="docs/screenshots/browser/user/register.png" alt="Register Browser User" width="180" /> | <img src="docs/screenshots/browser/user/beranda.png" alt="Beranda Browser User" width="180" /> | <img src="docs/screenshots/browser/user/cerita.png" alt="Cerita Browser User" width="180" /> | <img src="docs/screenshots/browser/user/input_cerita.png" alt="Input Cerita Browser User" width="180" /> | <img src="docs/screenshots/browser/user/cerita_saya.png" alt="Cerita Saya Browser User" width="180" /> | <img src="docs/screenshots/browser/user/film.png" alt="Katalog Film Browser User" width="180" /> | <img src="docs/screenshots/browser/user/detail_film.png" alt="Detail Film Browser User" width="180" /> | <img src="docs/screenshots/browser/user/favorit_film.png" alt="Favorit Browser User" width="180" /> | <img src="docs/screenshots/browser/user/profile.png" alt="Profil Browser User" width="180" /> |
+<table>
+  <tr>
+    <th align="center">Login</th>
+    <th align="center">Register</th>
+    <th align="center">Beranda</th>
+    <th align="center">Cerita</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/browser/user/login.png" alt="Login Browser User" width="170" /></td>
+    <td align="center"><img src="docs/screenshots/browser/user/register.png" alt="Register Browser User" width="170" /></td>
+    <td align="center"><img src="docs/screenshots/browser/user/beranda.png" alt="Beranda Browser User" width="170" /></td>
+    <td align="center"><img src="docs/screenshots/browser/user/cerita.png" alt="Cerita Browser User" width="170" /></td>
+  </tr>
+  <tr>
+    <th align="center">Input Cerita</th>
+    <th align="center">Cerita Saya</th>
+    <th align="center">Katalog Film</th>
+    <th align="center">Detail Film</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/browser/user/input_cerita.png" alt="Input Cerita Browser User" width="170" /></td>
+    <td align="center"><img src="docs/screenshots/browser/user/cerita_saya.png" alt="Cerita Saya Browser User" width="170" /></td>
+    <td align="center"><img src="docs/screenshots/browser/user/film.png" alt="Katalog Film Browser User" width="170" /></td>
+    <td align="center"><img src="docs/screenshots/browser/user/detail_film.png" alt="Detail Film Browser User" width="170" /></td>
+  </tr>
+  <tr>
+    <th align="center">Favorit</th>
+    <th align="center">Profil</th>
+    <th></th>
+    <th></th>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/browser/user/favorit_film.png" alt="Favorit Browser User" width="170" /></td>
+    <td align="center"><img src="docs/screenshots/browser/user/profile.png" alt="Profil Browser User" width="170" /></td>
+    <td></td>
+    <td></td>
+  </tr>
+</table>
 
 ### Versi Browser — Role Admin
 
-| Login | Register | Beranda | Cerita | Input Cerita | Cerita Saya | Katalog Film | Detail Film | Favorit | Profil | Moderasi | Detail Moderasi | Alasan Penolakan |
-|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/browser/admin/login.png" alt="Login Browser Admin" width="180" /> | <img src="docs/screenshots/browser/admin/register.png" alt="Register Browser Admin" width="180" /> | <img src="docs/screenshots/browser/admin/beranda.png" alt="Beranda Browser Admin" width="180" /> | <img src="docs/screenshots/browser/admin/cerita.png" alt="Cerita Browser Admin" width="180" /> | <img src="docs/screenshots/browser/admin/input_cerita.png" alt="Input Cerita Browser Admin" width="180" /> | <img src="docs/screenshots/browser/admin/cerita_saya.png" alt="Cerita Saya Browser Admin" width="180" /> | <img src="docs/screenshots/browser/admin/film.png" alt="Katalog Film Browser Admin" width="180" /> | <img src="docs/screenshots/browser/admin/detail_film.png" alt="Detail Film Browser Admin" width="180" /> | <img src="docs/screenshots/browser/admin/favorit_film.png" alt="Favorit Browser Admin" width="180" /> | <img src="docs/screenshots/browser/admin/profile.png" alt="Profil Browser Admin" width="180" /> | <img src="docs/screenshots/browser/admin/moderasi.png" alt="Moderasi Browser Admin" width="180" /> | <img src="docs/screenshots/browser/admin/detail_moderasi.png" alt="Detail Moderasi Browser Admin" width="180" /> | <img src="docs/screenshots/browser/admin/alasan_penolakan.png" alt="Alasan Penolakan Browser Admin" width="180" /> |
+<table>
+  <tr>
+    <th align="center">Login</th>
+    <th align="center">Register</th>
+    <th align="center">Beranda</th>
+    <th align="center">Cerita</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/browser/admin/login.png" alt="Login Browser Admin" width="170" /></td>
+    <td align="center"><img src="docs/screenshots/browser/admin/register.png" alt="Register Browser Admin" width="170" /></td>
+    <td align="center"><img src="docs/screenshots/browser/admin/beranda.png" alt="Beranda Browser Admin" width="170" /></td>
+    <td align="center"><img src="docs/screenshots/browser/admin/cerita.png" alt="Cerita Browser Admin" width="170" /></td>
+  </tr>
+  <tr>
+    <th align="center">Input Cerita</th>
+    <th align="center">Cerita Saya</th>
+    <th align="center">Katalog Film</th>
+    <th align="center">Detail Film</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/browser/admin/input_cerita.png" alt="Input Cerita Browser Admin" width="170" /></td>
+    <td align="center"><img src="docs/screenshots/browser/admin/cerita_saya.png" alt="Cerita Saya Browser Admin" width="170" /></td>
+    <td align="center"><img src="docs/screenshots/browser/admin/film.png" alt="Katalog Film Browser Admin" width="170" /></td>
+    <td align="center"><img src="docs/screenshots/browser/admin/detail_film.png" alt="Detail Film Browser Admin" width="170" /></td>
+  </tr>
+  <tr>
+    <th align="center">Favorit</th>
+    <th align="center">Profil</th>
+    <th align="center">Moderasi</th>
+    <th align="center">Detail Moderasi</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/browser/admin/favorit_film.png" alt="Favorit Browser Admin" width="170" /></td>
+    <td align="center"><img src="docs/screenshots/browser/admin/profile.png" alt="Profil Browser Admin" width="170" /></td>
+    <td align="center"><img src="docs/screenshots/browser/admin/moderasi.png" alt="Moderasi Browser Admin" width="170" /></td>
+    <td align="center"><img src="docs/screenshots/browser/admin/detail_moderasi.png" alt="Detail Moderasi Browser Admin" width="170" /></td>
+  </tr>
+  <tr>
+    <th align="center">Alasan Penolakan</th>
+    <th></th>
+    <th></th>
+    <th></th>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/browser/admin/alasan_penolakan.png" alt="Alasan Penolakan Browser Admin" width="170" /></td>
+    <td></td>
+    <td></td>
+    <td></td>
+  </tr>
+</table>
 
 ### Versi HP — Role User
 
-| Login | Register | Beranda | Cerita | Input Cerita | Cerita Saya | Katalog Film | Detail Film | Favorit | Profil |
-|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/hp/user/login.png" alt="Login HP User" width="140" /> | <img src="docs/screenshots/hp/user/register.png" alt="Register HP User" width="140" /> | <img src="docs/screenshots/hp/user/beranda.png" alt="Beranda HP User" width="140" /> | <img src="docs/screenshots/hp/user/cerita.png" alt="Cerita HP User" width="140" /> | <img src="docs/screenshots/hp/user/input_cerita.png" alt="Input Cerita HP User" width="140" /> | <img src="docs/screenshots/hp/user/cerita_saya.png" alt="Cerita Saya HP User" width="140" /> | <img src="docs/screenshots/hp/user/film.png" alt="Katalog Film HP User" width="140" /> | <img src="docs/screenshots/hp/user/detail_film.png" alt="Detail Film HP User" width="140" /> | <img src="docs/screenshots/hp/user/favorit_film.png" alt="Favorit HP User" width="140" /> | <img src="docs/screenshots/hp/user/profile.png" alt="Profil HP User" width="140" /> |
+<table>
+  <tr>
+    <th align="center">Login</th>
+    <th align="center">Register</th>
+    <th align="center">Beranda</th>
+    <th align="center">Cerita</th>
+    <th align="center">Input Cerita</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/hp/user/login.png" alt="Login HP User" width="130" /></td>
+    <td align="center"><img src="docs/screenshots/hp/user/register.png" alt="Register HP User" width="130" /></td>
+    <td align="center"><img src="docs/screenshots/hp/user/beranda.png" alt="Beranda HP User" width="130" /></td>
+    <td align="center"><img src="docs/screenshots/hp/user/cerita.png" alt="Cerita HP User" width="130" /></td>
+    <td align="center"><img src="docs/screenshots/hp/user/input_cerita.png" alt="Input Cerita HP User" width="130" /></td>
+  </tr>
+  <tr>
+    <th align="center">Cerita Saya</th>
+    <th align="center">Katalog Film</th>
+    <th align="center">Detail Film</th>
+    <th align="center">Favorit</th>
+    <th align="center">Profil</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/hp/user/cerita_saya.png" alt="Cerita Saya HP User" width="130" /></td>
+    <td align="center"><img src="docs/screenshots/hp/user/film.png" alt="Katalog Film HP User" width="130" /></td>
+    <td align="center"><img src="docs/screenshots/hp/user/detail_film.png" alt="Detail Film HP User" width="130" /></td>
+    <td align="center"><img src="docs/screenshots/hp/user/favorit_film.png" alt="Favorit HP User" width="130" /></td>
+    <td align="center"><img src="docs/screenshots/hp/user/profile.png" alt="Profil HP User" width="130" /></td>
+  </tr>
+</table>
 
 ### Versi HP — Role Admin
 
-| Login | Register | Beranda | Cerita | Input Cerita | Cerita Saya | Katalog Film | Detail Film | Favorit | Profil | Moderasi | Detail Moderasi | Alasan Penolakan |
-|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/hp/admin/login.png" alt="Login HP Admin" width="140" /> | <img src="docs/screenshots/hp/admin/register.png" alt="Register HP Admin" width="140" /> | <img src="docs/screenshots/hp/admin/beranda.png" alt="Beranda HP Admin" width="140" /> | <img src="docs/screenshots/hp/admin/cerita.png" alt="Cerita HP Admin" width="140" /> | <img src="docs/screenshots/hp/admin/input_cerita.png" alt="Input Cerita HP Admin" width="140" /> | <img src="docs/screenshots/hp/admin/cerita_saya.png" alt="Cerita Saya HP Admin" width="140" /> | <img src="docs/screenshots/hp/admin/film.png" alt="Katalog Film HP Admin" width="140" /> | <img src="docs/screenshots/hp/admin/detail_film.png" alt="Detail Film HP Admin" width="140" /> | <img src="docs/screenshots/hp/admin/favorit_film.png" alt="Favorit HP Admin" width="140" /> | <img src="docs/screenshots/hp/admin/profile.png" alt="Profil HP Admin" width="140" /> | <img src="docs/screenshots/hp/admin/moderasi.png" alt="Moderasi HP Admin" width="140" /> | <img src="docs/screenshots/hp/admin/detail_moderasi.png" alt="Detail Moderasi HP Admin" width="140" /> | <img src="docs/screenshots/hp/admin/alasan_penolakan.png" alt="Alasan Penolakan HP Admin" width="140" /> |
+<table>
+  <tr>
+    <th align="center">Login</th>
+    <th align="center">Register</th>
+    <th align="center">Beranda</th>
+    <th align="center">Cerita</th>
+    <th align="center">Input Cerita</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/hp/admin/login.png" alt="Login HP Admin" width="130" /></td>
+    <td align="center"><img src="docs/screenshots/hp/admin/register.png" alt="Register HP Admin" width="130" /></td>
+    <td align="center"><img src="docs/screenshots/hp/admin/beranda.png" alt="Beranda HP Admin" width="130" /></td>
+    <td align="center"><img src="docs/screenshots/hp/admin/cerita.png" alt="Cerita HP Admin" width="130" /></td>
+    <td align="center"><img src="docs/screenshots/hp/admin/input_cerita.png" alt="Input Cerita HP Admin" width="130" /></td>
+  </tr>
+  <tr>
+    <th align="center">Cerita Saya</th>
+    <th align="center">Katalog Film</th>
+    <th align="center">Detail Film</th>
+    <th align="center">Favorit</th>
+    <th align="center">Profil</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/hp/admin/cerita_saya.png" alt="Cerita Saya HP Admin" width="130" /></td>
+    <td align="center"><img src="docs/screenshots/hp/admin/film.png" alt="Katalog Film HP Admin" width="130" /></td>
+    <td align="center"><img src="docs/screenshots/hp/admin/detail_film.png" alt="Detail Film HP Admin" width="130" /></td>
+    <td align="center"><img src="docs/screenshots/hp/admin/favorit_film.png" alt="Favorit HP Admin" width="130" /></td>
+    <td align="center"><img src="docs/screenshots/hp/admin/profile.png" alt="Profil HP Admin" width="130" /></td>
+  </tr>
+  <tr>
+    <th align="center">Moderasi</th>
+    <th align="center">Detail Moderasi</th>
+    <th align="center">Alasan Penolakan</th>
+    <th></th>
+    <th></th>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/hp/admin/moderasi.png" alt="Moderasi HP Admin" width="130" /></td>
+    <td align="center"><img src="docs/screenshots/hp/admin/detail_moderasi.png" alt="Detail Moderasi HP Admin" width="130" /></td>
+    <td align="center"><img src="docs/screenshots/hp/admin/alasan_penolakan.png" alt="Alasan Penolakan HP Admin" width="130" /></td>
+    <td></td>
+    <td></td>
+  </tr>
+</table>
 
 ## Cara Menjalankan Aplikasi
 
