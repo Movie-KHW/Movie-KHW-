@@ -47,16 +47,17 @@ Admin memiliki akses untuk meninjau cerita yang menunggu keputusan. Admin dapat 
 
 ## Screenshot Aplikasi
 
+### Versi Browser
 
-| BROWSER |
-|Layar Login & Registrasi | Beranda & Cerita Horor | Katalog & Detail Film | Film Favorit & Profil | Moderasi Admin |
-|:---:|:---:|:---:|:---:|:---:|
-| ![Login](docs/screenshots/browser/login.png) | ![Beranda](docs/screenshots/browser/stories.png) |![Cerita](docs/screenshots/browser/stories.png) | ![Input](docs/screenshots/browser/input_cerita.png) |![Film](docs/screenshots/browser/movies.png) | ![Profil](docs/screenshots/browser/profile.png) | ![Moderasi](docs/screenshots/browser/moderation.png) |
+| Layar Login & Registrasi | Beranda | Cerita Horor | Input Cerita | Katalog & Detail Film | Profil | Moderasi Admin |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| ![Login](docs/screenshots/browser/login.png) | ![Beranda](docs/screenshots/browser/stories.png) | ![Cerita](docs/screenshots/browser/stories.png) | ![Input](docs/screenshots/browser/input_cerita.png) | ![Film](docs/screenshots/browser/movies.png) | ![Profil](docs/screenshots/browser/profile.png) | ![Moderasi](docs/screenshots/browser/moderation.png) |
 
-| HP |
-|Layar Login & Registrasi | Beranda & Cerita Horor | Katalog & Detail Film | Film Favorit & Profil | Moderasi Admin |
-|:---:|:---:|:---:|:---:|:---:|
-| ![Login](docs/screenshots/hp/login.png) | ![Beranda](docs/screenshots/hp/stories.png) |![Cerita](docs/screenshots/hp/stories.png) |![Input](docs/screenshots/hp/input_cerita.png) |![Film](docs/screenshots/hp/movies.png) | ![Profil](docs/screenshots/hp/profile.png) | ![Moderasi](docs/screenshots/hp/moderation.png) |
+### Versi HP
+
+| Layar Login & Registrasi | Beranda | Cerita Horor | Input Cerita | Katalog & Detail Film | Profil | Moderasi Admin |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| ![Login](docs/screenshots/hp/login.png) | ![Beranda](docs/screenshots/hp/stories.png) | ![Cerita](docs/screenshots/hp/stories.png) | ![Input](docs/screenshots/hp/input_cerita.png) | ![Film](docs/screenshots/hp/movies.png) | ![Profil](docs/screenshots/hp/profile.png) | ![Moderasi](docs/screenshots/hp/moderation.png) |
 
 ## Cara Menjalankan Aplikasi
 
