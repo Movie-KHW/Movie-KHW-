@@ -51,13 +51,13 @@ Admin memiliki akses untuk meninjau cerita yang menunggu keputusan. Admin dapat 
 
 | Layar Login & Registrasi | Beranda | Cerita Horor | Input Cerita | Katalog & Detail Film | Profil | Moderasi Admin |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| ![Login](docs/screenshots/browser/login.png) | ![Beranda](docs/screenshots/browser/stories.png) | ![Cerita](docs/screenshots/browser/stories.png) | ![Input](docs/screenshots/browser/input_cerita.png) | ![Film](docs/screenshots/browser/movies.png) | ![Profil](docs/screenshots/browser/profile.png) | ![Moderasi](docs/screenshots/browser/moderation.png) |
+| ![Login](docs/screenshots/browser/login.png) | ![Beranda](docs/screenshots/browser/beranda.png) | ![Cerita](docs/screenshots/browser/stories.png) | ![Input](docs/screenshots/browser/input_cerita.png) | ![Film](docs/screenshots/browser/movies.png) | ![Profil](docs/screenshots/browser/profile.png) | ![Moderasi](docs/screenshots/browser/moderation.png) |
 
 ### Versi HP
 
 | Layar Login & Registrasi | Beranda | Cerita Horor | Input Cerita | Katalog & Detail Film | Profil | Moderasi Admin |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| ![Login](docs/screenshots/hp/login.png) | ![Beranda](docs/screenshots/hp/stories.png) | ![Cerita](docs/screenshots/hp/stories.png) | ![Input](docs/screenshots/hp/input_cerita.png) | ![Film](docs/screenshots/hp/movies.png) | ![Profil](docs/screenshots/hp/profile.png) | ![Moderasi](docs/screenshots/hp/moderation.png) |
+| ![Login](docs/screenshots/hp/login.png) | ![Beranda](docs/screenshots/hp/beranda.png) | ![Cerita](docs/screenshots/hp/cerita.png) | ![Input](docs/screenshots/hp/input_cerita.png) | ![Film](docs/screenshots/hp/film.png) | ![Profil](docs/screenshots/hp/profile.png) |
 
 ## Cara Menjalankan Aplikasi
 
