@@ -49,9 +49,10 @@ Admin memiliki akses untuk meninjau cerita yang menunggu keputusan. Admin dapat 
 
 > Letakkan tangkapan layar aplikasi pada folder `docs/screenshots/` (atau sesuaikan tautan gambar di bawah ini sebelum pengumpulan).
 
-| Layar Login & Registrasi | Beranda & Cerita Horor | Katalog & Detail Film | Film Favorit & Profil | Moderasi Admin |
+| BROWSER
+|Layar Login & Registrasi | Beranda & Cerita Horor | Katalog & Detail Film | Film Favorit & Profil | Moderasi Admin |
 |:---:|:---:|:---:|:---:|:---:|
-| ![Login](docs/screenshots/login.png) | ![Cerita](docs/screenshots/stories.png) | ![Film](docs/screenshots/movies.png) | ![Favorit & Profil](docs/screenshots/favorites_profile.png) | ![Moderasi](docs/screenshots/moderation.png) |
+| ![Login](docs/screenshots/browser/login.png) | ![Cerita](docs/screenshots/browser/stories.png) | ![Film](docs/screenshots/browser/movies.png) | ![Favorit & Profil](docs/screenshots/browser/favorites_profile.png) | ![Moderasi](docs/screenshots/browser/moderation.png) |
 
 ## Cara Menjalankan Aplikasi
 
