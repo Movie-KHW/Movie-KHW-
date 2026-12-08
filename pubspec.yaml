@@ -72,6 +72,7 @@ flutter:
 
   assets:
     - assets/icon/icon.png
+    - assets/images/splash_horror.jpg
 
   fonts:
     - family: Poppins
