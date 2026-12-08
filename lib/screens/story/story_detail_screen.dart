@@ -5,6 +5,7 @@ import '../../models/story_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/story_provider.dart';
 import '../../utils/app_constants.dart';
+import '../../utils/app_theme.dart';
 import '../../utils/view_state.dart';
 import 'story_form_screen.dart';
 
@@ -30,11 +31,27 @@ class StoryDetailScreen extends StatelessWidget {
       builder: (dialogContext) {
         return AlertDialog(
           backgroundColor: AppColors.surface,
-          title: const Row(
+          title: Row(
             children: [
-              Icon(Icons.delete_forever, color: AppColors.error),
-              SizedBox(width: 8),
-              Text('Hapus Cerita?', style: TextStyle(color: AppColors.textPrimary)),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppColors.error.withValues(alpha: 0.14),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.delete_forever_rounded,
+                  color: AppColors.error,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Text(
+                  'Hapus Cerita?',
+                  style: TextStyle(color: AppColors.textPrimary),
+                ),
+              ),
             ],
           ),
           content: Text(
@@ -44,19 +61,25 @@ class StoryDetailScreen extends StatelessWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Batal', style: TextStyle(color: AppColors.textSecondary)),
+              child: const Text(
+                'Batal',
+                style: TextStyle(color: AppColors.textSecondary),
+              ),
             ),
             Consumer<StoryProvider>(
               builder: (consumerContext, provider, _) {
                 return ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.error,
-                    foregroundColor: AppColors.textPrimary,
+                    foregroundColor: Colors.white,
                   ),
                   onPressed: provider.actionState.isLoading
                       ? null
                       : () async {
-                          final auth = Provider.of<AuthProvider>(context, listen: false);
+                          final auth = Provider.of<AuthProvider>(
+                            context,
+                            listen: false,
+                          );
                           final success = await provider.deleteStory(
                             storyId: currentStory.id,
                             authorId: auth.firebaseUser?.uid ?? '',
@@ -92,7 +115,10 @@ class StoryDetailScreen extends StatelessWidget {
                       ? const SizedBox(
                           width: 16,
                           height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
                         )
                       : const Text('Hapus'),
                 );
@@ -119,41 +145,49 @@ class StoryDetailScreen extends StatelessWidget {
     String desc;
 
     if (currentStory.isPending) {
-      bgColor = AppColors.warning.withValues(alpha: 0.12);
+      bgColor = AppColors.warning.withValues(alpha: 0.1);
       borderColor = AppColors.warning;
       icon = Icons.hourglass_top_rounded;
       title = 'Status: Menunggu Moderasi';
       desc =
           'Cerita ini telah dikirim dan sedang menunggu peninjauan oleh admin sebelum dipublikasikan.';
     } else if (currentStory.isRejected) {
-      bgColor = AppColors.error.withValues(alpha: 0.12);
+      bgColor = AppColors.error.withValues(alpha: 0.1);
       borderColor = AppColors.error;
       icon = Icons.cancel_outlined;
       title = 'Status: Cerita Ditolak';
-      desc = currentStory.moderationNote != null && currentStory.moderationNote!.isNotEmpty
+      desc = currentStory.moderationNote != null &&
+              currentStory.moderationNote!.isNotEmpty
           ? 'Alasan penolakan: ${currentStory.moderationNote}\nCerita yang sudah ditinjau tidak dapat diedit atau diajukan ulang.'
           : 'Cerita ini belum memenuhi pedoman komunitas dan tidak dapat diedit atau diajukan ulang.';
     } else {
-      bgColor = AppColors.success.withValues(alpha: 0.12);
+      bgColor = AppColors.success.withValues(alpha: 0.1);
       borderColor = AppColors.success;
-      icon = Icons.check_circle_outline;
+      icon = Icons.check_circle_outline_rounded;
       title = 'Status: Telah Diterbitkan';
       desc = 'Cerita ini dapat dibaca oleh seluruh komunitas KHW Movie.';
     }
 
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: bgColor,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: borderColor.withValues(alpha: 0.5)),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: borderColor.withValues(alpha: 0.45)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: borderColor, size: 22),
-          const SizedBox(width: 10),
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: borderColor.withValues(alpha: 0.16),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: borderColor, size: 18),
+          ),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -162,7 +196,7 @@ class StoryDetailScreen extends StatelessWidget {
                   title,
                   style: TextStyle(
                     fontSize: 13,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w700,
                     color: borderColor,
                   ),
                 ),
@@ -171,8 +205,8 @@ class StoryDetailScreen extends StatelessWidget {
                   desc,
                   style: TextStyle(
                     fontSize: 12,
-                    color: borderColor.withValues(alpha: 0.9),
-                    height: 1.3,
+                    color: borderColor.withValues(alpha: 0.92),
+                    height: 1.4,
                   ),
                 ),
               ],
@@ -183,7 +217,6 @@ class StoryDetailScreen extends StatelessWidget {
     );
   }
 
-  // ===== MEMBANGUN TAMPILAN =====
   StoryModel _resolveLatestStory(StoryProvider storyProvider) {
     for (final item in storyProvider.userStories) {
       if (item.id == story.id) return item;
@@ -208,18 +241,26 @@ class StoryDetailScreen extends StatelessWidget {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text('Detail Cerita'),
-        backgroundColor: AppColors.surface,
+        backgroundColor: AppColors.background,
         actions: [
           if (canEditOrDelete)
             PopupMenuButton<String>(
-              icon: const Icon(Icons.more_vert, color: AppColors.textPrimary),
-              color: AppColors.surface,
+              icon: const Icon(
+                Icons.more_vert_rounded,
+                color: AppColors.textPrimary,
+              ),
+              color: AppColors.surfaceElevated,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: const BorderSide(color: AppColors.borderSubtle),
+              ),
               onSelected: (value) {
                 if (value == 'edit') {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => StoryFormScreen(storyToEdit: currentStory),
+                      builder: (_) =>
+                          StoryFormScreen(storyToEdit: currentStory),
                     ),
                   );
                 } else if (value == 'delete') {
@@ -227,26 +268,37 @@ class StoryDetailScreen extends StatelessWidget {
                 }
               },
               itemBuilder: (context) => [
-                PopupMenuItem(
-                    value: 'edit',
-                    child: Row(
-                      children: [
-                        const Icon(Icons.edit, size: 18, color: AppColors.primaryLight),
-                        const SizedBox(width: 10),
-                        const Text(
-                          'Edit Cerita',
-                          style: TextStyle(color: AppColors.textPrimary),
-                        ),
-                      ],
-                    ),
+                const PopupMenuItem(
+                  value: 'edit',
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.edit_rounded,
+                        size: 18,
+                        color: AppColors.accent,
+                      ),
+                      SizedBox(width: 10),
+                      Text(
+                        'Edit Cerita',
+                        style: TextStyle(color: AppColors.textPrimary),
+                      ),
+                    ],
                   ),
+                ),
                 const PopupMenuItem(
                   value: 'delete',
                   child: Row(
                     children: [
-                      Icon(Icons.delete, size: 18, color: AppColors.error),
+                      Icon(
+                        Icons.delete_outline_rounded,
+                        size: 18,
+                        color: AppColors.error,
+                      ),
                       SizedBox(width: 10),
-                      Text('Hapus Cerita', style: TextStyle(color: AppColors.error)),
+                      Text(
+                        'Hapus Cerita',
+                        style: TextStyle(color: AppColors.error),
+                      ),
                     ],
                   ),
                 ),
@@ -263,12 +315,14 @@ class StoryDetailScreen extends StatelessWidget {
               _buildModerationStatusBanner(context, currentStory, isAuthor),
 
             // Foto Sampul Cerita (jika tersedia)
-            if (currentStory.imageUrl != null && currentStory.imageUrl!.isNotEmpty) ...[
+            if (currentStory.imageUrl != null &&
+                currentStory.imageUrl!.isNotEmpty) ...[
               const SizedBox(height: 16),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
+                child: Container(
+                  decoration: AppTheme.luxuryCard(radius: 18),
+                  clipBehavior: Clip.antiAlias,
                   child: AspectRatio(
                     aspectRatio: 16 / 9,
                     child: Image.network(
@@ -280,7 +334,9 @@ class StoryDetailScreen extends StatelessWidget {
                           color: AppColors.surface,
                           child: const Center(
                             child: CircularProgressIndicator(
-                              valueColor: AlwaysStoppedAnimation<Color>(AppColors.primaryLight),
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                AppColors.accent,
+                              ),
                             ),
                           ),
                         );
@@ -288,7 +344,11 @@ class StoryDetailScreen extends StatelessWidget {
                       errorBuilder: (context, error, stackTrace) => Container(
                         color: AppColors.surface,
                         child: const Center(
-                          child: Icon(Icons.broken_image, size: 48, color: AppColors.textMuted),
+                          child: Icon(
+                            Icons.broken_image_rounded,
+                            size: 48,
+                            color: AppColors.textMuted,
+                          ),
                         ),
                       ),
                     ),
@@ -298,84 +358,120 @@ class StoryDetailScreen extends StatelessWidget {
             ],
 
             Padding(
-              padding: const EdgeInsets.all(16.0),
+              padding: const EdgeInsets.fromLTRB(16, 18, 16, 36),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Kategori & Lokasi
-                  Row(
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 5,
+                        ),
                         decoration: BoxDecoration(
-                          color: AppColors.primaryDark,
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: AppColors.primaryLight.withValues(alpha: 0.4)),
+                          color: AppColors.primaryDark.withValues(alpha: 0.6),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: AppColors.primaryLight.withValues(alpha: 0.4),
+                          ),
                         ),
                         child: Text(
                           currentStory.category,
                           style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
                             color: AppColors.textPrimary,
                           ),
                         ),
                       ),
-                      if (currentStory.location != null && currentStory.location!.isNotEmpty) ...[
-                        const SizedBox(width: 10),
-                        const Icon(Icons.location_on, size: 16, color: AppColors.accent),
-                        const SizedBox(width: 3),
-                        Expanded(
-                          child: Text(
-                            currentStory.location!,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: AppColors.accent,
-                              fontWeight: FontWeight.w500,
+                      if (currentStory.location != null &&
+                          currentStory.location!.isNotEmpty)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.accent.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: AppColors.accent.withValues(alpha: 0.3),
                             ),
                           ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.location_on_rounded,
+                                size: 14,
+                                color: AppColors.accent,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                currentStory.location!,
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  color: AppColors.accent,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ],
                     ],
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 16),
 
                   // Judul Cerita
                   Text(
                     currentStory.title,
                     style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
+                      fontSize: 23,
+                      fontWeight: FontWeight.w800,
                       color: AppColors.textPrimary,
                       height: 1.3,
+                      letterSpacing: -0.3,
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 16),
 
                   // Informasi Penulis & Tanggal
                   Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppColors.divider),
-                    ),
+                    padding: const EdgeInsets.all(14),
+                    decoration: AppTheme.luxuryCard(radius: 16),
                     child: Row(
                       children: [
-                        CircleAvatar(
-                          radius: 18,
-                          backgroundColor: AppColors.primary,
-                          child: Text(
-                            currentStory.authorName.isNotEmpty
-                                ? currentStory.authorName[0].toUpperCase()
-                                : 'A',
-                            style: const TextStyle(
-                              color: AppColors.textPrimary,
-                              fontWeight: FontWeight.bold,
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: const LinearGradient(
+                              colors: [
+                                AppColors.primaryLight,
+                                AppColors.primaryDark,
+                              ],
+                            ),
+                          ),
+                          child: Center(
+                            child: Text(
+                              currentStory.authorName.isNotEmpty
+                                  ? currentStory.authorName[0].toUpperCase()
+                                  : 'A',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 16,
+                              ),
                             ),
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: 12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -383,15 +479,15 @@ class StoryDetailScreen extends StatelessWidget {
                               Text(
                                 currentStory.authorName,
                                 style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
                                   color: AppColors.textPrimary,
                                 ),
                               ),
                               Text(
                                 'Ditulis pada ${_formatDate(currentStory.createdAt)}',
                                 style: const TextStyle(
-                                  fontSize: 11,
+                                  fontSize: 11.5,
                                   color: AppColors.textSecondary,
                                 ),
                               ),
@@ -399,12 +495,22 @@ class StoryDetailScreen extends StatelessWidget {
                           ),
                         ),
                         if (currentStory.updatedAt != null)
-                          Text(
-                            '(Diedit)',
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: AppColors.textMuted,
-                              fontStyle: FontStyle.italic,
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.surfaceElevated,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: const Text(
+                              'Diedit',
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                color: AppColors.textMuted,
+                                fontStyle: FontStyle.italic,
+                              ),
                             ),
                           ),
                       ],
@@ -412,63 +518,82 @@ class StoryDetailScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 20),
 
-                  const Divider(color: AppColors.divider),
-                  const SizedBox(height: 14),
-
-                  // Isi Cerita Horor
-                  SelectableText(
-                    currentStory.content,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      color: AppColors.textPrimary,
-                      height: 1.8,
-                      letterSpacing: 0.3,
+                  // Isi Cerita Horor dalam wadah baca yang nyaman
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(18),
+                    decoration: AppTheme.luxuryCard(
+                      color: AppColors.surface.withValues(alpha: 0.75),
+                      radius: 18,
+                    ),
+                    child: SelectableText(
+                      currentStory.content,
+                      style: const TextStyle(
+                        fontSize: 14.8,
+                        color: AppColors.textPrimary,
+                        height: 1.85,
+                        letterSpacing: 0.15,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 40),
+                  const SizedBox(height: 28),
 
                   // Tombol Tindakan untuk Penulis
                   if (canEditOrDelete) ...[
                     Row(
                       children: [
                         Expanded(
-                          child: ElevatedButton.icon(
+                          child: LuxuryGradientButton(
                             onPressed: () {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (_) => StoryFormScreen(storyToEdit: currentStory),
+                                  builder: (_) => StoryFormScreen(
+                                    storyToEdit: currentStory,
+                                  ),
                                 ),
                               );
                             },
-                            icon: const Icon(Icons.edit, size: 18),
-                            label: const Text('Edit Cerita'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              foregroundColor: AppColors.textPrimary,
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
+                            height: 48,
+                            icon: const Icon(
+                              Icons.edit_rounded,
+                              size: 18,
+                              color: Colors.white,
                             ),
+                            label: const Text('Edit Cerita'),
                           ),
                         ),
                         const SizedBox(width: 12),
                         OutlinedButton.icon(
-                          onPressed: () => _showDeleteDialog(context, currentStory),
-                          icon: const Icon(Icons.delete_outline, size: 18, color: AppColors.error),
-                          label: const Text('Hapus', style: TextStyle(color: AppColors.error)),
+                          onPressed: () =>
+                              _showDeleteDialog(context, currentStory),
+                          icon: const Icon(
+                            Icons.delete_outline_rounded,
+                            size: 18,
+                            color: AppColors.error,
+                          ),
+                          label: const Text(
+                            'Hapus',
+                            style: TextStyle(color: AppColors.error),
+                          ),
                           style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: AppColors.error),
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                            backgroundColor:
+                                AppColors.error.withValues(alpha: 0.08),
+                            side: BorderSide(
+                              color: AppColors.error.withValues(alpha: 0.45),
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 18,
+                              vertical: 13,
+                            ),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(14),
                             ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 16),
                   ],
                 ],
               ),
