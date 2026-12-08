@@ -10,6 +10,7 @@ import 'providers/api_provider.dart';
 import 'providers/story_provider.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/home_screen.dart';
+import 'screens/splash_screen.dart';
 import 'utils/app_constants.dart';
 import 'utils/app_theme.dart';
 import 'firebase_options.dart';
@@ -87,9 +88,47 @@ class KHWMovieApp extends StatelessWidget {
         title: AppConstants.appName,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.darkTheme(),
-        // AuthGate mengarahkan pengguna secara reaktif berdasarkan status login
-        home: const AuthGate(),
+        // SplashGate menampilkan splash horor 2.5 detik lalu masuk ke AuthGate
+        home: const SplashGate(),
       ),
+    );
+  }
+}
+
+// ===== GERBANG SPLASH AWAL APLIKASI =====
+class SplashGate extends StatefulWidget {
+  const SplashGate({super.key});
+
+  @override
+  State<SplashGate> createState() => _SplashGateState();
+}
+
+class _SplashGateState extends State<SplashGate> {
+  bool _minDurationElapsed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final authProvider = Provider.of<AuthProvider>(context);
+    final isAuthReady =
+        authProvider.sessionState != ViewState.initial &&
+        authProvider.sessionState != ViewState.loading;
+    final showMainFlow = _minDurationElapsed && isAuthReady;
+
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 500),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      child: showMainFlow
+          ? const AuthGate(key: ValueKey('auth_gate'))
+          : SplashScreen(
+              key: const ValueKey('splash_screen'),
+              duration: const Duration(milliseconds: 3000),
+              onCompleted: () {
+                if (mounted && !_minDurationElapsed) {
+                  setState(() => _minDurationElapsed = true);
+                }
+              },
+            ),
     );
   }
 }
