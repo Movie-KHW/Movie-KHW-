@@ -43,13 +43,26 @@ class _MyStoriesScreenState extends State<MyStoriesScreen> {
       builder: (dialogContext) {
         return AlertDialog(
           backgroundColor: AppColors.surface,
-          title: const Row(
+          title: Row(
             children: [
-              Icon(Icons.delete_forever, color: AppColors.error),
-              SizedBox(width: 8),
-              Text(
-                'Hapus Cerita?',
-                style: TextStyle(color: AppColors.textPrimary),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppColors.error.withValues(alpha: 0.14),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.delete_forever_rounded,
+                  color: AppColors.error,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Text(
+                  'Hapus Cerita?',
+                  style: TextStyle(color: AppColors.textPrimary),
+                ),
               ),
             ],
           ),
@@ -70,7 +83,7 @@ class _MyStoriesScreenState extends State<MyStoriesScreen> {
                 return ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.error,
-                    foregroundColor: AppColors.textPrimary,
+                    foregroundColor: Colors.white,
                   ),
                   onPressed: provider.actionState.isLoading
                       ? null
@@ -135,59 +148,93 @@ class _MyStoriesScreenState extends State<MyStoriesScreen> {
         'label': 'Semua',
         'value': 'Semua',
         'count': provider.userStories.length,
+        'color': AppColors.accent,
       },
       {
         'label': 'Menunggu',
         'value': AppConstants.statusPending,
         'count': provider.userPendingCount,
+        'color': AppColors.warning,
       },
       {
         'label': 'Diterbitkan',
         'value': AppConstants.statusPublished,
         'count': provider.userPublishedCount,
+        'color': AppColors.success,
       },
       {
         'label': 'Ditolak',
         'value': AppConstants.statusRejected,
         'count': provider.userRejectedCount,
+        'color': AppColors.error,
       },
     ];
 
     return SizedBox(
-      height: 48,
+      height: 52,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         itemCount: filters.length,
         separatorBuilder: (context, index) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           final item = filters[index];
           final val = item['value'] as String;
           final count = item['count'] as int;
+          final color = item['color'] as Color;
           final isSelected =
               provider.selectedUserStatus.toLowerCase() == val.toLowerCase();
 
-          return ChoiceChip(
-            label: Text('${item['label']} ($count)'),
-            selected: isSelected,
-            onSelected: (selected) {
-              if (selected) {
-                provider.setUserStatusFilter(val);
-              }
-            },
-            selectedColor: AppColors.primary,
-            backgroundColor: AppColors.surface,
-            labelStyle: TextStyle(
-              fontSize: 12,
-              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-              color: isSelected
-                  ? AppColors.textPrimary
-                  : AppColors.textSecondary,
-            ),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-              side: BorderSide(
-                color: isSelected ? AppColors.primaryLight : AppColors.divider,
+          return GestureDetector(
+            onTap: () => provider.setUserStatusFilter(val),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? color.withValues(alpha: 0.16)
+                    : AppColors.surface,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                  color: isSelected
+                      ? color.withValues(alpha: 0.7)
+                      : AppColors.borderSubtle,
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '${item['label']}',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight:
+                          isSelected ? FontWeight.w700 : FontWeight.w500,
+                      color: isSelected ? color : AppColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 1,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? color.withValues(alpha: 0.22)
+                          : AppColors.surfaceElevated,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      '$count',
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                        color: isSelected ? color : AppColors.textMuted,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           );
@@ -199,7 +246,7 @@ class _MyStoriesScreenState extends State<MyStoriesScreen> {
   // ===== TAMPILAN KOSONG =====
   Widget _buildEmptyState(StoryProvider provider) {
     return EmptyStateView(
-      icon: Icons.auto_stories,
+      icon: Icons.auto_stories_rounded,
       title: provider.selectedUserStatus == 'Semua'
           ? 'Belum Ada Cerita'
           : 'Tidak Ada Cerita Pada Status Ini',
@@ -228,17 +275,23 @@ class _MyStoriesScreenState extends State<MyStoriesScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text('Cerita Saya'),
-        backgroundColor: AppColors.surface,
+        backgroundColor: AppColors.background,
         actions: [
-          IconButton(
-            icon: const Icon(Icons.add, color: AppColors.textPrimary),
-            tooltip: 'Tulis Cerita Baru',
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const StoryFormScreen()),
-              );
-            },
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: IconButton(
+              icon: const Icon(
+                Icons.add_circle_outline_rounded,
+                color: AppColors.accent,
+              ),
+              tooltip: 'Tulis Cerita Baru',
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const StoryFormScreen()),
+                );
+              },
+            ),
           ),
         ],
       ),
@@ -251,7 +304,7 @@ class _MyStoriesScreenState extends State<MyStoriesScreen> {
           // Daftar Cerita Milik Pengguna
           Expanded(
             child: RefreshIndicator(
-              color: AppColors.primaryLight,
+              color: AppColors.accent,
               backgroundColor: AppColors.surface,
               onRefresh: () => storyProvider.refreshUserStories(uid),
               child: Builder(
@@ -272,9 +325,11 @@ class _MyStoriesScreenState extends State<MyStoriesScreen> {
                     case ViewState.empty:
                       return _buildEmptyState(storyProvider);
                     case ViewState.loaded:
-                      if (stories.isEmpty) return _buildEmptyState(storyProvider);
+                      if (stories.isEmpty) {
+                        return _buildEmptyState(storyProvider);
+                      }
                       return ListView.builder(
-                        padding: const EdgeInsets.only(top: 8, bottom: 24),
+                        padding: const EdgeInsets.only(top: 8, bottom: 88),
                         itemCount: stories.length,
                         itemBuilder: (context, index) {
                           final story = stories[index];
@@ -317,17 +372,35 @@ class _MyStoriesScreenState extends State<MyStoriesScreen> {
         ],
       ),
       // Tombol Tambah Cerita
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.textPrimary,
-        tooltip: 'Tulis Cerita Horor',
-        child: const Icon(Icons.edit_note, size: 28),
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const StoryFormScreen()),
-          );
-        },
+      floatingActionButton: Container(
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [Color(0xFFE53935), Color(0xFFB71C1C)],
+          ),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.primary.withValues(alpha: 0.4),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: FloatingActionButton(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          highlightElevation: 0,
+          foregroundColor: Colors.white,
+          tooltip: 'Tulis Cerita Horor',
+          child: const Icon(Icons.edit_note_rounded, size: 26),
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const StoryFormScreen()),
+            );
+          },
+        ),
       ),
     );
   }
