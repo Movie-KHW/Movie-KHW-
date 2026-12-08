@@ -11,6 +11,7 @@ import 'providers/story_provider.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/home_screen.dart';
 import 'utils/app_constants.dart';
+import 'utils/app_theme.dart';
 import 'firebase_options.dart';
 import 'utils/view_state.dart';
 import 'widgets/pulsing_logo.dart';
@@ -85,37 +86,7 @@ class KHWMovieApp extends StatelessWidget {
       child: MaterialApp(
         title: AppConstants.appName,
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          brightness: Brightness.dark,
-          scaffoldBackgroundColor: AppColors.background,
-          primaryColor: AppColors.primary,
-          colorScheme: const ColorScheme.dark(
-            primary: AppColors.primary,
-            secondary: AppColors.accent,
-            surface: AppColors.surface,
-            error: AppColors.error,
-          ),
-          appBarTheme: const AppBarTheme(
-            backgroundColor: AppColors.surface,
-            elevation: 0,
-            centerTitle: false,
-            iconTheme: IconThemeData(color: AppColors.textPrimary),
-            titleTextStyle: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          inputDecorationTheme: InputDecorationTheme(
-            filled: true,
-            fillColor: AppColors.surface,
-            labelStyle: const TextStyle(color: AppColors.textSecondary),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: BorderSide.none,
-            ),
-          ),
-        ),
+        theme: AppTheme.darkTheme(),
         // AuthGate mengarahkan pengguna secara reaktif berdasarkan status login
         home: const AuthGate(),
       ),
@@ -135,27 +106,76 @@ class AuthGate extends StatelessWidget {
     return switch (authProvider.sessionState) {
       ViewState.initial || ViewState.loading => Scaffold(
           backgroundColor: AppColors.background,
-          body: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const PulsingLogo(),
-                const SizedBox(height: 24),
-                const CircularProgressIndicator(
-                  valueColor:
-                      AlwaysStoppedAnimation<Color>(AppColors.primaryLight),
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Menyiapkan KHW Movie...',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 14,
-                    letterSpacing: 1,
+          body: Stack(
+            children: [
+              // Ambient glow sinematik di latar belakang
+              Positioned(
+                top: -120,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: Container(
+                    width: 320,
+                    height: 320,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        colors: [
+                          AppColors.primary.withValues(alpha: 0.22),
+                          Colors.transparent,
+                        ],
+                      ),
+                    ),
                   ),
                 ),
-              ],
-            ),
+              ),
+              Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const PulsingLogo(size: 88),
+                    const SizedBox(height: 28),
+                    const Text(
+                      AppConstants.appName,
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.8,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      AppConstants.appTagline,
+                      style: TextStyle(
+                        color: AppColors.textMuted,
+                        fontSize: 12,
+                        letterSpacing: 0.6,
+                      ),
+                    ),
+                    const SizedBox(height: 28),
+                    const SizedBox(
+                      width: 26,
+                      height: 26,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          AppColors.accent,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    const Text(
+                      'Menyiapkan pengalaman sinematik...',
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 12.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ViewState.loaded => const HomeScreen(),
