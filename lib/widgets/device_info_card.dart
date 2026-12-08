@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import '../services/platform_service.dart';
 import '../utils/app_constants.dart';
+import '../utils/app_theme.dart';
 
 class DeviceInfoCard extends StatefulWidget {
   const DeviceInfoCard({super.key});
@@ -31,54 +32,155 @@ class _DeviceInfoCardState extends State<DeviceInfoCard> {
 
   @override
   Widget build(BuildContext context) {
-    final batteryText =
-        _batteryLevel >= 0 ? '$_batteryLevel%' : 'Belum diperiksa';
+    final hasBattery = _batteryLevel >= 0;
+    final batteryText = hasBattery ? '$_batteryLevel%' : 'Belum diperiksa';
+    final batteryColor = !hasBattery
+        ? AppColors.textSecondary
+        : _batteryLevel > 50
+            ? AppColors.success
+            : _batteryLevel > 20
+                ? AppColors.warning
+                : AppColors.error;
 
     return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.divider),
-      ),
+      padding: const EdgeInsets.all(18),
+      decoration: AppTheme.luxuryCard(radius: 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Informasi Perangkat',
-            style: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 12),
           Row(
             children: [
-              const Icon(Icons.battery_std, color: AppColors.primaryLight),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Baterai: $batteryText',
-                  style: const TextStyle(color: AppColors.textSecondary),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppColors.accent.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(
+                  Icons.devices_other_rounded,
+                  color: AppColors.accent,
+                  size: 18,
                 ),
               ),
-              TextButton(
-                onPressed: _isChecking ? null : _loadBattery,
-                child: const Text('Periksa'),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Diagnostik Perangkat',
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      'Status baterai & respons haptik',
+                      style: TextStyle(
+                        color: AppColors.textMuted,
+                        fontSize: 11.5,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: AppColors.background.withValues(alpha: 0.65),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.borderSubtle),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  hasBattery
+                      ? Icons.battery_charging_full_rounded
+                      : Icons.battery_std_rounded,
+                  color: batteryColor,
+                  size: 20,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Kapasitas Baterai',
+                        style: TextStyle(
+                          color: AppColors.textMuted,
+                          fontSize: 11,
+                        ),
+                      ),
+                      Text(
+                        batteryText,
+                        style: TextStyle(
+                          color: hasBattery
+                              ? batteryColor
+                              : AppColors.textPrimary,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                FilledButton.tonal(
+                  onPressed: _isChecking ? null : _loadBattery,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.surfaceLight,
+                    foregroundColor: AppColors.accent,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  child: _isChecking
+                      ? const SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.accent,
+                          ),
+                        )
+                      : const Text(
+                          'Periksa',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
               onPressed: _vibrate,
-              icon: const Icon(Icons.vibration),
-              label: const Text('Uji Getar'),
+              icon: const Icon(Icons.vibration_rounded, size: 18),
+              label: const Text('Uji Getar Perangkat'),
               style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.primaryLight,
-                side: const BorderSide(color: AppColors.primaryLight),
+                foregroundColor: AppColors.textPrimary,
+                backgroundColor: AppColors.surfaceElevated,
+                side: BorderSide(
+                  color: AppColors.accent.withValues(alpha: 0.35),
+                ),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             ),
           ),
