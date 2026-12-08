@@ -57,16 +57,15 @@ class _MovieListScreenState extends State<MovieListScreen> {
         },
         decoration: InputDecoration(
           hintText: 'Cari judul film horor (misal: The Conjuring)...',
-          hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 13),
           prefixIcon: const Icon(
-            Icons.search,
-            color: AppColors.textSecondary,
+            Icons.search_rounded,
+            color: AppColors.accent,
             size: 20,
           ),
           suffixIcon: _searchController.text.isNotEmpty
               ? IconButton(
                   icon: const Icon(
-                    Icons.clear,
+                    Icons.close_rounded,
                     color: AppColors.textSecondary,
                     size: 18,
                   ),
@@ -77,23 +76,9 @@ class _MovieListScreenState extends State<MovieListScreen> {
                   },
                 )
               : null,
-          filled: true,
-          fillColor: AppColors.surface,
           contentPadding: const EdgeInsets.symmetric(
-            vertical: 0,
+            vertical: 14,
             horizontal: 16,
-          ),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.divider),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.divider),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.primaryLight),
           ),
         ),
       ),
@@ -103,29 +88,37 @@ class _MovieListScreenState extends State<MovieListScreen> {
   // ===== HEADER NAVIGASI KE FAVORIT =====
   Widget _buildHeaderBar(FavoriteProvider favoriteProvider) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 2),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Katalog Film Horor',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Katalog Film Horor',
+                  style: TextStyle(
+                    fontSize: 19,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                    letterSpacing: -0.2,
+                  ),
                 ),
-              ),
-              Text(
-                'Eksplorasi sinema horor dunia via TMDB API',
-                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
-              ),
-            ],
+                SizedBox(height: 2),
+                Text(
+                  'Eksplorasi sinema horor dunia via TMDB API',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
           ),
+          const SizedBox(width: 10),
           // Tombol Layar Favorit
-          OutlinedButton.icon(
+          FilledButton.tonalIcon(
             onPressed: () {
               Navigator.push(
                 context,
@@ -133,7 +126,7 @@ class _MovieListScreenState extends State<MovieListScreen> {
               );
             },
             icon: const Icon(
-              Icons.favorite,
+              Icons.favorite_rounded,
               size: 16,
               color: AppColors.primaryLight,
             ),
@@ -141,16 +134,22 @@ class _MovieListScreenState extends State<MovieListScreen> {
               favoriteProvider.favoritesCount > 0
                   ? 'Favorit (${favoriteProvider.favoritesCount})'
                   : 'Favorit',
-              style: const TextStyle(fontSize: 12),
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppColors.primaryLight,
+              ),
             ),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.primaryLight,
-              side: const BorderSide(color: AppColors.primaryLight),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.primaryLight.withValues(alpha: 0.12),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(
+                  color: AppColors.primaryLight.withValues(alpha: 0.35),
+                ),
               ),
             ),
           ),
@@ -212,7 +211,7 @@ class _MovieListScreenState extends State<MovieListScreen> {
     required String? userId,
   }) {
     return ListView.builder(
-      padding: const EdgeInsets.only(top: 4, bottom: 24),
+      padding: const EdgeInsets.only(top: 4, bottom: 28),
       itemCount: movies.length,
       itemBuilder: (context, index) {
         final movie = movies[index];
@@ -259,14 +258,14 @@ class _MovieListScreenState extends State<MovieListScreen> {
                 children: [
                   _buildHeaderBar(favoriteProvider),
                   _buildSearchBar(movieProvider),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 4),
                 ],
               ),
             ),
           ];
         },
         body: RefreshIndicator(
-          color: AppColors.primaryLight,
+          color: AppColors.accent,
           backgroundColor: AppColors.surface,
           onRefresh: () async {
             if (isSearching) {
