@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/story_provider.dart';
 import '../../utils/app_constants.dart';
+import '../../utils/app_theme.dart';
 import '../../utils/view_state.dart';
 import '../../widgets/state_view.dart';
 import '../../widgets/story_card.dart';
@@ -43,7 +44,7 @@ class _StoryListScreenState extends State<StoryListScreen> {
   // ===== MEMBANGUN FILTER KATEGORI =====
   Widget _buildCategoryFilters(StoryProvider provider) {
     return SizedBox(
-      height: 44,
+      height: 46,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -52,25 +53,45 @@ class _StoryListScreenState extends State<StoryListScreen> {
         itemBuilder: (context, index) {
           final cat = _categories[index];
           final isSelected = provider.selectedCategory == cat;
-          return ChoiceChip(
-            label: Text(cat),
-            selected: isSelected,
-            onSelected: (selected) {
-              if (selected) {
-                provider.setCategory(cat);
-              }
-            },
-            selectedColor: AppColors.primary,
-            backgroundColor: AppColors.surface,
-            labelStyle: TextStyle(
-              fontSize: 12,
-              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-              color: isSelected ? AppColors.textPrimary : AppColors.textSecondary,
-            ),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-              side: BorderSide(
-                color: isSelected ? AppColors.primaryLight : AppColors.divider,
+          return GestureDetector(
+            onTap: () => provider.setCategory(cat),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              decoration: BoxDecoration(
+                gradient: isSelected
+                    ? const LinearGradient(
+                        colors: [Color(0xFFE53935), Color(0xFFB71C1C)],
+                      )
+                    : null,
+                color: isSelected ? null : AppColors.surface,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                  color: isSelected
+                      ? AppColors.primaryLight.withValues(alpha: 0.6)
+                      : AppColors.borderSubtle,
+                ),
+                boxShadow: isSelected
+                    ? [
+                        BoxShadow(
+                          color: AppColors.primary.withValues(alpha: 0.3),
+                          blurRadius: 10,
+                          offset: const Offset(0, 3),
+                        ),
+                      ]
+                    : null,
+              ),
+              child: Center(
+                child: Text(
+                  cat,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                    color: isSelected
+                        ? Colors.white
+                        : AppColors.textSecondary,
+                  ),
+                ),
               ),
             ),
           );
@@ -82,37 +103,33 @@ class _StoryListScreenState extends State<StoryListScreen> {
   // ===== MEMBANGUN KOTAK PENCARIAN =====
   Widget _buildSearchBar() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
       child: TextField(
         controller: _searchController,
         style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
         decoration: InputDecoration(
-          hintText: 'Cari cerita atau lokasi mistis...',
-          hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 13),
-          prefixIcon: const Icon(Icons.search, color: AppColors.textSecondary, size: 20),
+          hintText: 'Cari cerita, penulis, atau lokasi mistis...',
+          prefixIcon: const Icon(
+            Icons.search_rounded,
+            color: AppColors.accent,
+            size: 20,
+          ),
           suffixIcon: _searchQuery.isNotEmpty
               ? IconButton(
-                  icon: const Icon(Icons.clear, color: AppColors.textSecondary, size: 18),
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    color: AppColors.textSecondary,
+                    size: 18,
+                  ),
                   onPressed: () {
                     _searchController.clear();
                     setState(() => _searchQuery = '');
                   },
                 )
               : null,
-          filled: true,
-          fillColor: AppColors.surface,
-          contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.divider),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.divider),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.primaryLight),
+          contentPadding: const EdgeInsets.symmetric(
+            vertical: 14,
+            horizontal: 16,
           ),
         ),
         onChanged: (val) {
@@ -128,7 +145,7 @@ class _StoryListScreenState extends State<StoryListScreen> {
   Widget _buildEmptyState() {
     final hasSearchQuery = _searchQuery.isNotEmpty;
     return EmptyStateView(
-      icon: Icons.nightlight_outlined,
+      icon: Icons.nightlight_round,
       title: hasSearchQuery ? 'Cerita Tidak Ditemukan' : 'Belum Ada Cerita Terbit',
       message: hasSearchQuery
           ? 'Tidak ada kisah horor yang cocok dengan kata kunci "$_searchQuery".'
@@ -177,29 +194,37 @@ class _StoryListScreenState extends State<StoryListScreen> {
                 children: [
                   // Header Banner Navigasi ke Cerita Saya
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 2),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Kisah Horor Komunitas',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.textPrimary,
+                        const Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Kisah Horor Komunitas',
+                                style: TextStyle(
+                                  fontSize: 19,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textPrimary,
+                                  letterSpacing: -0.2,
+                                ),
                               ),
-                            ),
-                            Text(
-                              'Cerita mistis nyata dari para pengguna',
-                              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                            ),
-                          ],
+                              SizedBox(height: 2),
+                              Text(
+                                'Cerita mistis nyata kurasi komunitas',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
+                        const SizedBox(width: 10),
                         // Tombol Cepat Cerita Saya
-                        OutlinedButton.icon(
+                        FilledButton.tonalIcon(
                           onPressed: () {
                             final uid = authProvider.firebaseUser?.uid ?? '';
                             storyProvider.initUserStoriesStream(uid);
@@ -210,16 +235,33 @@ class _StoryListScreenState extends State<StoryListScreen> {
                               ),
                             );
                           },
-                          icon: const Icon(Icons.bookmark_outline, size: 16),
-                          label: const Text('Cerita Saya', style: TextStyle(fontSize: 12)),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.primaryLight,
-                            side: const BorderSide(color: AppColors.primaryLight),
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          icon: const Icon(
+                            Icons.bookmarks_rounded,
+                            size: 16,
+                            color: AppColors.accent,
+                          ),
+                          label: const Text(
+                            'Cerita Saya',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.accent,
+                            ),
+                          ),
+                          style: FilledButton.styleFrom(
+                            backgroundColor:
+                                AppColors.accent.withValues(alpha: 0.12),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
                             minimumSize: Size.zero,
                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(12),
+                              side: BorderSide(
+                                color: AppColors.accent.withValues(alpha: 0.3),
+                              ),
                             ),
                           ),
                         ),
@@ -231,16 +273,15 @@ class _StoryListScreenState extends State<StoryListScreen> {
                   _buildSearchBar(),
 
                   // Filter Kategori
-                  const SizedBox(height: 4),
                   _buildCategoryFilters(storyProvider),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 10),
                 ],
               ),
             ),
           ];
         },
         body: RefreshIndicator(
-          color: AppColors.primaryLight,
+          color: AppColors.accent,
           backgroundColor: AppColors.surface,
           onRefresh: () => storyProvider.refreshPublicStories(),
           child: Builder(
@@ -263,7 +304,7 @@ class _StoryListScreenState extends State<StoryListScreen> {
                 case ViewState.loaded:
                   if (stories.isEmpty) return _buildEmptyState();
                   return ListView.builder(
-                    padding: const EdgeInsets.only(top: 4, bottom: 80),
+                    padding: const EdgeInsets.only(top: 2, bottom: 88),
                     itemCount: stories.length,
                     itemBuilder: (context, index) {
                       final story = stories[index];
@@ -287,23 +328,48 @@ class _StoryListScreenState extends State<StoryListScreen> {
           ),
         ),
       ),
-      // Floating Action Button untuk membuat cerita baru
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.textPrimary,
-        icon: const Icon(Icons.add_circle_outline),
-        label: const Text(
-          'Tulis Cerita',
-          style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 0.5),
-        ),
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => const StoryFormScreen(),
+      // Floating Action Button Mewah untuk membuat cerita baru
+      floatingActionButton: Container(
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [Color(0xFFE53935), Color(0xFFB71C1C)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.primary.withValues(alpha: 0.4),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
             ),
-          );
-        },
+          ],
+        ),
+        child: FloatingActionButton.extended(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          highlightElevation: 0,
+          foregroundColor: Colors.white,
+          icon: const Icon(Icons.edit_note_rounded, size: 22),
+          label: const Text(
+            'Tulis Cerita',
+            style: TextStyle(
+              fontFamily: AppTheme.fontFamily,
+              fontWeight: FontWeight.w600,
+              fontSize: 13.5,
+              letterSpacing: 0.2,
+            ),
+          ),
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const StoryFormScreen(),
+              ),
+            );
+          },
+        ),
       ),
     );
   }
