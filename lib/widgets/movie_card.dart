@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import '../models/movie_model.dart';
 import '../utils/app_constants.dart';
+import '../utils/app_theme.dart';
 
 // ===== KARTU TAMPILAN FILM TMDB =====
 class MovieCard extends StatelessWidget {
@@ -23,244 +24,247 @@ class MovieCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.divider),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.3),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+      decoration: AppTheme.luxuryCard(radius: 18),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(14),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // ===== ANIMATION HERO POSTER =====
-              Hero(
-                tag: 'poster_${movie.id}',
-                child: ClipRRect(
-                  borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(14),
-                    bottomLeft: Radius.circular(14),
-                  ),
-                  child: SizedBox(
-                    width: 105,
-                    height: 155,
-                    child: movie.posterUrl != null
-                        ? Image.network(
-                            movie.posterUrl!,
-                            fit: BoxFit.cover,
-                            loadingBuilder: (context, child, progress) {
-                              if (progress == null) return child;
-                              return Container(
-                                color: AppColors.surfaceLight,
-                                child: const Center(
-                                  child: SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      valueColor: AlwaysStoppedAnimation<Color>(
-                                        AppColors.primaryLight,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              );
-                            },
-                            errorBuilder: (context, error, stackTrace) =>
-                                Container(
+          borderRadius: BorderRadius.circular(18),
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // ===== ANIMATION HERO POSTER =====
+                Hero(
+                  tag: 'poster_${movie.id}',
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(13),
+                    child: Container(
+                      width: 100,
+                      height: 146,
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceLight,
+                        border: Border.all(color: AppColors.borderSubtle),
+                      ),
+                      child: movie.posterUrl != null
+                          ? Image.network(
+                              movie.posterUrl!,
+                              fit: BoxFit.cover,
+                              loadingBuilder: (context, child, progress) {
+                                if (progress == null) return child;
+                                return Container(
                                   color: AppColors.surfaceLight,
-                                  child: const Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        Icons.movie,
-                                        color: AppColors.textMuted,
-                                        size: 36,
-                                      ),
-                                      SizedBox(height: 4),
-                                      Text(
-                                        'Tanpa Poster',
-                                        style: TextStyle(
-                                          fontSize: 10,
-                                          color: AppColors.textMuted,
+                                  child: const Center(
+                                    child: SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        valueColor:
+                                            AlwaysStoppedAnimation<Color>(
+                                          AppColors.accent,
                                         ),
                                       ),
-                                    ],
+                                    ),
                                   ),
-                                ),
-                          )
-                        : Container(
-                            color: AppColors.surfaceLight,
-                            child: const Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.movie,
-                                  color: AppColors.textMuted,
-                                  size: 36,
-                                ),
-                                SizedBox(height: 4),
-                                Text(
-                                  'Tanpa Poster',
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    color: AppColors.textMuted,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                                );
+                              },
+                              errorBuilder: (context, error, stackTrace) =>
+                                  _buildPosterPlaceholder(),
+                            )
+                          : _buildPosterPlaceholder(),
+                    ),
                   ),
                 ),
-              ),
+                const SizedBox(width: 14),
 
-              // 2. Konten Informasi Film
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(12.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Judul dan Tombol Favorit
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  movie.title,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColors.textPrimary,
-                                    height: 1.2,
+                // 2. Konten Informasi Film
+                Expanded(
+                  child: SizedBox(
+                    height: 146,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Judul dan Tombol Favorit
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                movie.title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textPrimary,
+                                  height: 1.25,
+                                  letterSpacing: -0.1,
+                                ),
+                              ),
+                            ),
+                            if (onFavoriteToggle != null) ...[
+                              const SizedBox(width: 6),
+                              Material(
+                                color: isFavorite
+                                    ? AppColors.primaryLight
+                                        .withValues(alpha: 0.14)
+                                    : AppColors.surfaceElevated,
+                                shape: const CircleBorder(),
+                                child: InkWell(
+                                  onTap: onFavoriteToggle,
+                                  customBorder: const CircleBorder(),
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(7),
+                                    child: Icon(
+                                      isFavorite
+                                          ? Icons.favorite_rounded
+                                          : Icons.favorite_border_rounded,
+                                      color: isFavorite
+                                          ? AppColors.primaryLight
+                                          : AppColors.textSecondary,
+                                      size: 18,
+                                    ),
                                   ),
                                 ),
                               ),
-                              if (onFavoriteToggle != null)
-                                IconButton(
-                                  icon: Icon(
-                                    isFavorite
-                                        ? Icons.favorite
-                                        : Icons.favorite_border,
-                                    color: isFavorite
-                                        ? AppColors.primaryLight
-                                        : AppColors.textSecondary,
-                                    size: 22,
-                                  ),
-                                  constraints: const BoxConstraints(),
-                                  padding: const EdgeInsets.only(left: 8),
-                                  onPressed: onFavoriteToggle,
-                                  tooltip: isFavorite
-                                      ? 'Hapus dari favorit'
-                                      : 'Tambah ke favorit',
-                                ),
                             ],
-                          ),
-                          const SizedBox(height: 6),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
 
-                          // Rating & Tahun Rilis
-                          Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.amber.withValues(alpha: 0.15),
-                                  borderRadius: BorderRadius.circular(6),
-                                  border: Border.all(
-                                    color: Colors.amber.withValues(alpha: 0.5),
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(
-                                      Icons.star,
-                                      color: Colors.amber,
-                                      size: 14,
-                                    ),
-                                    const SizedBox(width: 3),
-                                    Text(
-                                      movie.formattedVote,
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.amber,
-                                      ),
-                                    ),
-                                  ],
+                        // Rating, Tahun Rilis & Tag Horor
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.accent.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color:
+                                      AppColors.accent.withValues(alpha: 0.35),
                                 ),
                               ),
-                              const SizedBox(width: 8),
-                              Text(
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.star_rounded,
+                                    color: AppColors.accent,
+                                    size: 14,
+                                  ),
+                                  const SizedBox(width: 3),
+                                  Text(
+                                    movie.formattedVote,
+                                    style: const TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.accent,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.surfaceElevated,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
                                 movie.releaseYear,
                                 style: const TextStyle(
-                                  fontSize: 12,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w500,
                                   color: AppColors.textSecondary,
                                 ),
                               ),
-                              const SizedBox(width: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.primaryDark,
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: const Text(
-                                  'HOROR',
-                                  style: TextStyle(
-                                    fontSize: 9,
-                                    fontWeight: FontWeight.bold,
-                                    letterSpacing: 0.8,
-                                    color: AppColors.textPrimary,
-                                  ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 7,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.primaryDark
+                                    .withValues(alpha: 0.65),
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: AppColors.primaryLight
+                                      .withValues(alpha: 0.25),
                                 ),
                               ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
+                              child: const Text(
+                                'HOROR',
+                                style: TextStyle(
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.7,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
 
-                          // Sinopsis Pendek
-                          Text(
+                        // Sinopsis Pendek
+                        Expanded(
+                          child: Text(
                             movie.overview,
                             maxLines: 3,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               fontSize: 12,
                               color: AppColors.textSecondary,
-                              height: 1.35,
+                              height: 1.4,
                             ),
                           ),
-                        ],
-                      ),
-                    ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildPosterPlaceholder() {
+    return Container(
+      color: AppColors.surfaceLight,
+      child: const Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.local_movies_rounded,
+            color: AppColors.textMuted,
+            size: 32,
+          ),
+          SizedBox(height: 6),
+          Text(
+            'Tanpa Poster',
+            style: TextStyle(
+              fontSize: 10,
+              color: AppColors.textMuted,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
       ),
     );
   }
