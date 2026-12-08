@@ -32,25 +32,32 @@ class AppConstants {
 
 // ===== TEMA DAN WARNA APLIKASI =====
 class AppColors {
-  // Palet Warna Bernuansa Horor dan Sinematik
-  static const Color primary = Color(0xFFB71C1C); // Merah darah gelap (Crimson)
-  static const Color primaryDark = Color(0xFF7F0000);
-  static const Color primaryLight = Color(0xFFF44336);
-  static const Color accent = Color(0xFFFF5722); // Oranye mistis
-  
+  // Palet Warna Bernuansa Horor Sinematik & Mewah (Obsidian, Crimson & Champagne Gold)
+  static const Color primary = Color(0xFFC62828); // Crimson mewah
+  static const Color primaryDark = Color(0xFF7B1113); // Velvet crimson dalam
+  static const Color primaryLight = Color(0xFFFF4D5A); // Luminous ruby
+  static const Color accent = Color(0xFFE8B86D); // Champagne gold elegan
+
   // Warna Latar Belakang & Permukaan
-  static const Color background = Color(0xFF0F0F12); // Hitam pekat malam
-  static const Color surface = Color(0xFF1A1A24); // Abu-abu gelap permukaan kartu
-  static const Color surfaceLight = Color(0xFF262636);
-  
+  static const Color background = Color(0xFF09090D); // Obsidian pekat
+  static const Color surface = Color(0xFF13131A); // Permukaan kartu elegan
+  static const Color surfaceElevated = Color(0xFF1B1B24); // Kartu elevasi
+  static const Color surfaceLight = Color(0xFF232330); // Highlight permukaan
+
+  // Warna Khusus Admin Console
+  static const Color adminSurface = Color(0xFF121420);
+  static const Color adminAccent = Color(0xFFF59E0B); // Amber gold eksekutif
+  static const Color adminBorder = Color(0xFF282C3F);
+
   // Warna Teks
-  static const Color textPrimary = Color(0xFFF5F5F5); // Putih terang
-  static const Color textSecondary = Color(0xFFB0B0B8); // Abu-abu sekunder
-  static const Color textMuted = Color(0xFF757582); // Abu-abu redup
-  
+  static const Color textPrimary = Color(0xFFF7F7FA); // Putih bersih
+  static const Color textSecondary = Color(0xFFB4B4C2); // Abu-abu sejuk
+  static const Color textMuted = Color(0xFF727282); // Abu-abu redup
+
   // Status Warna
-  static const Color success = Color(0xFF4CAF50);
-  static const Color warning = Color(0xFFFFC107);
-  static const Color error = Color(0xFFEF5350);
-  static const Color divider = Color(0xFF2C2C3A);
+  static const Color success = Color(0xFF22C55E);
+  static const Color warning = Color(0xFFF59E0B);
+  static const Color error = Color(0xFFEF4444);
+  static const Color divider = Color(0xFF262634);
+  static const Color borderSubtle = Color(0x14FFFFFF); // Garis halus glass 8%
 }
