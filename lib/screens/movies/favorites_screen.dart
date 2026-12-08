@@ -5,6 +5,7 @@ import '../../models/favorite_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/favorite_provider.dart';
 import '../../utils/app_constants.dart';
+import '../../utils/app_theme.dart';
 import '../../utils/view_state.dart';
 import '../../widgets/state_view.dart';
 import 'movie_detail_screen.dart';
@@ -25,13 +26,26 @@ class FavoritesScreen extends StatelessWidget {
       builder: (dialogContext) {
         return AlertDialog(
           backgroundColor: AppColors.surface,
-          title: const Row(
+          title: Row(
             children: [
-              Icon(Icons.delete_outline, color: AppColors.error),
-              SizedBox(width: 8),
-              Text(
-                'Hapus Favorit?',
-                style: TextStyle(color: AppColors.textPrimary),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppColors.error.withValues(alpha: 0.14),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.delete_outline_rounded,
+                  color: AppColors.error,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Text(
+                  'Hapus Favorit?',
+                  style: TextStyle(color: AppColors.textPrimary),
+                ),
               ),
             ],
           ),
@@ -50,7 +64,7 @@ class FavoritesScreen extends StatelessWidget {
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.error,
-                foregroundColor: AppColors.textPrimary,
+                foregroundColor: Colors.white,
               ),
               onPressed: () async {
                 Navigator.pop(dialogContext); // Tutup dialog
@@ -100,17 +114,13 @@ class FavoritesScreen extends StatelessWidget {
     required VoidCallback onRemove,
   }) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.divider),
-      ),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+      decoration: AppTheme.luxuryCard(radius: 18),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(18),
           child: Padding(
             padding: const EdgeInsets.all(10.0),
             child: Row(
@@ -119,10 +129,10 @@ class FavoritesScreen extends StatelessWidget {
                 Hero(
                   tag: 'poster_${favorite.movieId}',
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(12),
                     child: SizedBox(
-                      width: 65,
-                      height: 95,
+                      width: 72,
+                      height: 104,
                       child: favorite.posterUrl != null
                           ? Image.network(
                               favorite.posterUrl!,
@@ -131,7 +141,7 @@ class FavoritesScreen extends StatelessWidget {
                                   Container(
                                     color: AppColors.surfaceLight,
                                     child: const Icon(
-                                      Icons.movie,
+                                      Icons.local_movies_rounded,
                                       color: AppColors.textMuted,
                                     ),
                                   ),
@@ -139,7 +149,7 @@ class FavoritesScreen extends StatelessWidget {
                           : Container(
                               color: AppColors.surfaceLight,
                               child: const Icon(
-                                Icons.movie,
+                                Icons.local_movies_rounded,
                                 color: AppColors.textMuted,
                               ),
                             ),
@@ -159,26 +169,49 @@ class FavoritesScreen extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 15,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
+                          height: 1.25,
                         ),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 8),
                       Row(
                         children: [
-                          const Icon(Icons.star, color: Colors.amber, size: 14),
-                          const SizedBox(width: 3),
-                          Text(
-                            favorite.formattedVote,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.amber,
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.accent.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(7),
+                              border: Border.all(
+                                color: AppColors.accent.withValues(alpha: 0.35),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.star_rounded,
+                                  color: AppColors.accent,
+                                  size: 13,
+                                ),
+                                const SizedBox(width: 3),
+                                Text(
+                                  favorite.formattedVote,
+                                  style: const TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.accent,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            '•  Tahun ${favorite.releaseYear}',
+                            'Tahun ${favorite.releaseYear}',
                             style: const TextStyle(
                               fontSize: 12,
                               color: AppColors.textSecondary,
@@ -186,26 +219,44 @@ class FavoritesScreen extends StatelessWidget {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Tersimpan di Cloud Firestore',
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: AppColors.primaryLight.withValues(alpha: 0.8),
-                        ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.cloud_done_outlined,
+                            size: 13,
+                            color:
+                                AppColors.primaryLight.withValues(alpha: 0.85),
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            'Tersinkronisasi di Cloud',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: AppColors.primaryLight
+                                  .withValues(alpha: 0.85),
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
                 ),
 
                 // 3. Tombol Hapus Favorit
-                IconButton(
-                  icon: const Icon(
-                    Icons.delete_outline,
-                    color: AppColors.error,
+                Material(
+                  color: AppColors.error.withValues(alpha: 0.1),
+                  shape: const CircleBorder(),
+                  child: IconButton(
+                    icon: const Icon(
+                      Icons.delete_outline_rounded,
+                      color: AppColors.error,
+                      size: 20,
+                    ),
+                    tooltip: 'Hapus dari Favorit',
+                    onPressed: onRemove,
                   ),
-                  tooltip: 'Hapus dari Favorit',
-                  onPressed: onRemove,
                 ),
               ],
             ),
@@ -229,7 +280,11 @@ class FavoritesScreen extends StatelessWidget {
       appBar: AppBar(
         title: Row(
           children: [
-            const Icon(Icons.favorite, color: AppColors.primaryLight, size: 20),
+            const Icon(
+              Icons.favorite_rounded,
+              color: AppColors.primaryLight,
+              size: 20,
+            ),
             const SizedBox(width: 8),
             Text(
               favorites.isNotEmpty
@@ -238,7 +293,7 @@ class FavoritesScreen extends StatelessWidget {
             ),
           ],
         ),
-        backgroundColor: AppColors.surface,
+        backgroundColor: AppColors.background,
       ),
       body: Builder(
         builder: (context) {
@@ -254,7 +309,7 @@ class FavoritesScreen extends StatelessWidget {
                   favoriteProvider.initFavoritesStream(currentUserId),
             ),
             ViewState.empty => EmptyStateView(
-              icon: Icons.favorite_border,
+              icon: Icons.favorite_border_rounded,
               title: 'Belum Ada Film Favorit',
               message:
                   'Anda belum menandai film horor sebagai favorit. Jelajahi katalog dan tekan ikon hati pada film yang Anda sukai!',
